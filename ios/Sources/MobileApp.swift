@@ -17,7 +17,7 @@ struct BlobDoc: FileDocument {
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
 }
 
-enum Sheet: String, Identifiable { case shapes, props, claude, settings; var id: String { rawValue } }
+enum Sheet: String, Identifiable { case shapes, props, claude, settings, library; var id: String { rawValue } }
 enum FileJob { case openProject, importSTL }
 enum ExportJob { case project, stl }
 
@@ -45,12 +45,14 @@ struct RootView: View {
             } else { viewport }
         }
         .sheet(item: $sheet) { s in
-            NavigationStack { Group { switch s { case .shapes: ShapesSheet(doc: doc, close: { sheet = nil }); case .props: Inspector(doc: doc); case .claude: ChatPanel(); case .settings: SettingsView() } }
+            NavigationStack { Group { switch s { case .shapes: ShapesSheet(doc: doc, close: { sheet = nil }); case .props: Inspector(doc: doc); case .claude: ChatPanel(); case .settings: SettingsView(); case .library: LibrarySheet(close: { sheet = nil }, addFile: { sheet = nil; job = .importSTL; showImporter = true }) } }
                 .navigationTitle(title(s)).navigationBarTitleDisplayMode(.inline).toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("Hotovo", "Done")) { sheet = nil } } } }
-                .presentationDetents(s == .shapes ? [.medium] : [.medium, .large])
+                .presentationDetents(s == .shapes ? [.medium] : s == .library ? [.large] : [.medium, .large])
         }
         .fileImporter(isPresented: $showImporter, allowedContentTypes: job == .importSTL ? [stlType, .data] : [cad3dType, .json, .data]) { r in
-            guard case .success(let u) = r else { return }; let ok = u.startAccessingSecurityScopedResource(); defer { if ok { u.stopAccessingSecurityScopedResource() } }
+            guard case .success(let u) = r else { return }
+            if job == .importSTL { LocalStore.shared.addExternal(u); sheet = .library; return }
+            let ok = u.startAccessingSecurityScopedResource(); defer { if ok { u.stopAccessingSecurityScopedResource() } }
             guard let d = try? Data(contentsOf: u) else { message = T("Soubor nelze načíst", "Cannot open file"); return }
             if job == .importSTL { if let m = Geometry.importSTL(d, scale: 1, at: Vec3()) { var s = Shape(name: u.deletingPathExtension().lastPathComponent, kind: .box); s.mesh = m; doc.add(s); ViewportController.shared.setCamera(preset: "iso") } else { message = T("Neplatné STL", "Invalid STL") } }
             else if let f = Project.decode(d) { Project.apply(f) } else { message = T("Soubor nelze načíst", "Cannot open file") } }
@@ -59,11 +61,12 @@ struct RootView: View {
         .onAppear {
 #if DEBUG
             if CommandLine.arguments.contains("-demo") { _ = CommandExecutor.run(["ops": [["op": "add", "kind": "box", "size": [60, 40, 10], "color": "#8B5A2B"], ["op": "add", "kind": "cylinder", "position": [0, 0, -1], "size": [16, 16, 14], "hole": true], ["op": "add", "kind": "sphere", "position": [20, 0, 10], "size": [20, 20, 20], "color": "#3B82F6"]]]); if let id = Document.shared.shapes.last?.id { Document.shared.selection = [id] } }
+            if CommandLine.arguments.contains("-library") { sheet = .library }
 #endif
             ViewportController.shared.setCamera(preset: "iso") }
     }
 
-    func title(_ s: Sheet) -> String { switch s { case .shapes: T("Přidat tvar", "Add shape"); case .props: T("Vlastnosti", "Properties"); case .claude: "Claude"; case .settings: T("Nastavení", "Settings") } }
+    func title(_ s: Sheet) -> String { switch s { case .shapes: T("Přidat tvar", "Add shape"); case .props: T("Vlastnosti", "Properties"); case .claude: "Claude"; case .settings: T("Nastavení", "Settings"); case .library: T("Knihovna", "Library") } }
 
     var viewport: some View {
         ZStack {
@@ -90,7 +93,7 @@ struct RootView: View {
         Button { doc.clear() } label: { Label(T("Nový", "New"), systemImage: "doc") }
         Button { job = .openProject; showImporter = true } label: { Label(T("Otevřít .cad3D", "Open .cad3D"), systemImage: "folder") }
         Button { if let d = try? Project.data() { exportData = d; exportJob = .project; showExporter = true } } label: { Label(T("Uložit .cad3D", "Save .cad3D"), systemImage: "externaldrive") }
-        Button { job = .importSTL; showImporter = true } label: { Label(T("Importovat STL", "Import STL"), systemImage: "square.and.arrow.down") }
+        Button { sheet = .library } label: { Label(T("Knihovna (modely v zařízení)", "Library (models on device)"), systemImage: "folder") }
         Button { exportData = Geometry.stl(Geometry.evaluate(doc.shapes, showHoles: false)); exportJob = .stl; showExporter = true } label: { Label("Export STL", systemImage: "square.and.arrow.up") }
         Toggle(T("Zobrazit díry", "Show holes"), isOn: $doc.showHoles)
         Button { sheet = .settings } label: { Label(T("Nastavení (Claude, jazyk)", "Settings (Claude, language)"), systemImage: "gearshape") }
