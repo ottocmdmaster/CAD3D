@@ -22,5 +22,5 @@ cask "cad3d" do
     system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "#{appdir}/CAD3D.app"]
   end
 
-  zap trash: ["~/.cad3d", "~/.cad3d_port"]
+  zap trash: ["~/.cad3d"]
 end

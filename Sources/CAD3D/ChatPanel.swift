@@ -14,16 +14,15 @@ import SwiftUI
         try? FileManager.default.createDirectory(atPath: (Self.bin as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
         let script = """
         #!/bin/sh
-        # c3d – příkazový řádek pro appku CAD3D (soukromý Unix socket, žádný síťový port).  c3d '<json>'   c3d list   c3d shot [soubor.png] [preset]
+        # c3d – příkazový řádek pro appku CAD3D (soukromý Unix socket, žádná síť, žádný HTTP).  c3d '<json>'   c3d list   c3d shot [soubor.png] [preset]
         S="$HOME/.cad3d/cad3d.sock"
         [ -S "$S" ] || { echo '{"error":"CAD3D neběží"}'; exit 1; }
-        C="curl -s --unix-socket $S"
+        call() { printf '%s\n' "$1" | /usr/bin/nc -U -w 300 "$S"; }
         case "$1" in
-          list) exec $C -X POST http://c3d/cmd -d '{"op":"list"}' ;;
-          shot) $C -X POST http://c3d/cmd -d '{"op":"camera","preset":"'"${3:-iso}"'"}' >/dev/null; sleep 1
-                $C "http://c3d/screenshot?path=${2:-$HOME/.cad3d/ws/shot.png}" >/dev/null; echo "${2:-$HOME/.cad3d/ws/shot.png}" ;;
-          "") cat | $C -X POST http://c3d/cmd -d @- ;;
-          *) exec $C -X POST http://c3d/cmd -d "$1" ;;
+          list) call '{"op":"list"}' ;;
+          shot) call '{"op":"camera","preset":"'"${3:-iso}"'"}' >/dev/null; call '{"op":"screenshot","path":"'"${2:-$HOME/.cad3d/ws/shot.png}"'"}' >/dev/null; echo "${2:-$HOME/.cad3d/ws/shot.png}" ;;
+          "") call "$(cat)" ;;
+          *) call "$1" ;;
         esac
         """
         try? script.write(toFile: Self.bin, atomically: true, encoding: .utf8)
