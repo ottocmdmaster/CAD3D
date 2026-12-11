@@ -1,0 +1,47 @@
+name: CAD3D
+options:
+  bundleIdPrefix: cz.otto
+  deploymentTarget: { iOS: "17.0" }
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: 5.10
+    MARKETING_VERSION: 1.0
+    CURRENT_PROJECT_VERSION: 1
+targets:
+  CAD3D:
+    type: application
+    platform: iOS
+    supportedDestinations: [iOS]
+    sources:
+      - path: Sources
+      - path: Assets.xcassets
+      - path: ../Sources/CAD3D/Model.swift
+      - path: ../Sources/CAD3D/Geometry.swift
+      - path: ../Sources/CAD3D/Project.swift
+      - path: ../Sources/CAD3D/Commands.swift
+      - path: ../Sources/CAD3D/Viewport.swift
+      - path: ../Sources/CAD3D/Panels.swift
+      - path: ../Sources/CAD3D/Lang.swift
+      - path: ../Sources/CAD3D/Strings.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cz.otto.cad3d.mobile
+        PRODUCT_NAME: CAD3D
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: CAD3D
+        UILaunchScreen: {}
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: cz.otto.cad3d.project
+            UTTypeDescription: CAD3D projekt
+            UTTypeConformsTo: [public.json]
+            UTTypeTagSpecification: { public.filename-extension: [cad3D] }

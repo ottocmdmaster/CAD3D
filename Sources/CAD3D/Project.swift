@@ -1,6 +1,9 @@
 import Foundation
 import SwiftUI
 import UniformTypeIdentifiers
+#if os(macOS)
+import AppKit
+#endif
 
 /// Celý projekt v jednom souboru .cad3D (JSON): scéna vč. děr a skupin, historie kroků, konverzace s Claude, nastavení.
 struct ProjectFile: Codable {
@@ -24,7 +27,8 @@ struct ProjectFile: Codable {
 
     /// načtení; podporuje i starý formát (jen pole tvarů)
     nonisolated static func read(_ url: URL) -> ProjectFile? {
-        guard let d = try? Data(contentsOf: url) else { return nil }
+        guard let d = try? Data(contentsOf: url) else { return nil }; return decode(d) }
+    nonisolated static func decode(_ d: Data) -> ProjectFile? {
         if let f = try? JSONDecoder().decode(ProjectFile.self, from: d) { return f }
         if let s = try? JSONDecoder().decode([Shape].self, from: d) { return ProjectFile(shapes: s) }
         return nil }
@@ -33,10 +37,11 @@ struct ProjectFile: Codable {
         return ProjectFile(shapes: d.shapes, selection: Array(d.selection), undo: d.undoStack, redo: d.redoStack, showHoles: d.showHoles, snap: d.snap,
                            chat: c.msgs, claudeSession: c.session) }
 
+    static func data() throws -> Data { let e = JSONEncoder(); e.outputFormatting = [.prettyPrinted, .sortedKeys]; return try e.encode(snapshot()) }
+
     static func save(to url: URL) throws {
-        let e = JSONEncoder(); e.outputFormatting = [.prettyPrinted, .sortedKeys]
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try e.encode(snapshot()).write(to: url, options: .atomic) }
+        try data().write(to: url, options: .atomic) }
 
     static func apply(_ f: ProjectFile) { let d = Document.shared, c = ChatModel.shared
         d.shapes = f.shapes; d.selection = Set(f.selection); d.undoStack = f.undo; d.redoStack = f.redo; d.showHoles = f.showHoles; d.snap = f.snap
@@ -48,8 +53,10 @@ struct ProjectFile: Codable {
     static func autosave() { pending?.cancel()
         pending = Task { try? await Task.sleep(nanoseconds: 1_000_000_000); if !Task.isCancelled { try? save(to: autosaveURL) } } }
 
+#if os(macOS)
     static func saveDialog() { let p = NSSavePanel(); p.nameFieldStringValue = "projekt.cad3D"; p.allowedContentTypes = [UTType(filenameExtension: ext) ?? .json]
         if p.runModal() == .OK, let u = p.url { do { try save(to: u) } catch { NSAlert(error: error).runModal() } } }
     static func openDialog() { let p = NSOpenPanel(); p.allowedContentTypes = [UTType(filenameExtension: ext) ?? .json, .json]
         if p.runModal() == .OK, let u = p.url, !load(from: u) { let a = NSAlert(); a.messageText = T("Soubor nelze načíst", "Cannot open file"); a.runModal() } }
+#endif
 }

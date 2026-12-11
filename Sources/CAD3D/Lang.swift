@@ -1,6 +1,5 @@
 import Foundation
 import SwiftUI
-import AppKit
 
 /// Jazyk rozhraní (kód ISO): cs, en + překlady ve Strings.swift. Výchozí podle systému, jinak angličtina.
 /// Views mají @AppStorage("lang"), takže se po přepnutí překreslí.
@@ -15,6 +14,8 @@ enum Lang {
 func T(_ cs: String, _ en: String) -> String {
     switch Lang.code { case "cs": return cs; case "en": return en; default: return Strings.table[Lang.code]?[en] ?? en } }
 
+#if os(macOS)
+import AppKit
 extension Lang {
     /// při úplně prvním spuštění se appka zeptá na jazyk (výchozí = jazyk systému)
     @MainActor static func firstRunPrompt() {
@@ -26,6 +27,8 @@ extension Lang {
         a.accessoryView = pop; a.addButton(withTitle: "OK"); a.runModal()
         UserDefaults.standard.set(Strings.names[max(0, pop.indexOfSelectedItem)].code, forKey: "lang") }
 }
+
+#endif
 
 struct LanguagePicker: View {
     @AppStorage("lang") var lang = Lang.defaultCode

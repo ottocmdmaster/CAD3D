@@ -3,6 +3,13 @@ import simd
 import SceneKit
 import ModelIO
 import SceneKit.ModelIO
+#if os(macOS)
+import AppKit
+typealias PlatformFont = NSFont
+#else
+import UIKit
+typealias PlatformFont = UIFont
+#endif
 
 typealias V3 = SIMD3<Double>
 struct Poly { var v: [V3]; var n: V3; var w: Double
@@ -115,7 +122,7 @@ enum Geometry {
 
     /// 3D text přes SceneKit SCNText: výška písmen = size.y, extruze = size.z, šířka se řídí délkou textu (size.x se ignoruje)
     static func textMesh(_ s: Shape) -> MeshData {
-        let t = SCNText(string: (s.text?.isEmpty == false ? s.text! : "Text"), extrusionDepth: 1); t.flatness = 0.1; t.font = NSFont.boldSystemFont(ofSize: 10)
+        let t = SCNText(string: (s.text?.isEmpty == false ? s.text! : "Text"), extrusionDepth: 1); t.flatness = 0.1; t.font = PlatformFont.boldSystemFont(ofSize: 10)
         _ = MDLMesh(scnGeometry: t)   // SceneKit naplní geometrii textu až po tomto
         let (lo, hi) = t.boundingBox; let h = max(0.001, Double(hi.y - lo.y)); let k = s.size.y / h
         var tris = [[V3]]()
