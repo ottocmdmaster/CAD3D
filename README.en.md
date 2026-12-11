@@ -145,7 +145,7 @@ Branch [`ios-app-mobile`](https://github.com/ottocmdmaster/CAD3D/tree/ios-app-mo
 ## Layout
 
 ```
-Sources/CAD3D/      macOS app (Swift; Model, Geometry, Commands, Panels, Viewport are shared with iOS): Model, Geometry (BSP CSG), Viewport, API, ChatPanel, Library, Project, Lang/Strings
+Sources/CAD3D/      macOS app (Swift): Model, Geometry (BSP CSG), Viewport, API, ChatPanel, Library, Project, Lang/Strings
 desktop/cad3d/      Linux/Windows app (Python): core (model + geometry), viewport, app (Qt UI), chat, api (socket/pipe), commands, i18n
 desktop/tests/      smoke test (runs the app offscreen and drives it through the private socket)
 assets/             logo and icons (svg, png, icns, ico)

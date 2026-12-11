@@ -144,7 +144,7 @@ Větev [`ios-app-mobile`](https://github.com/ottocmdmaster/CAD3D/tree/ios-app-mo
 ## Struktura
 
 ```
-Sources/CAD3D/      macOS appka (Swift; Model, Geometry, Commands, Panels, Viewport sdílí i iOS): Model, Geometry (BSP CSG), Viewport, API, ChatPanel, Library, Project, Lang/Strings
+Sources/CAD3D/      macOS appka (Swift): Model, Geometry (BSP CSG), Viewport, API, ChatPanel, Library, Project, Lang/Strings
 desktop/cad3d/      Linux/Windows appka (Python): core (model+geometrie), viewport, app (Qt UI), chat, api (socket/roura), commands, i18n
 desktop/tests/      kouřový test (spustí appku offscreen a ovládá ji přes soukromý socket)
 assets/             logo a ikony (svg, png, icns, ico)
