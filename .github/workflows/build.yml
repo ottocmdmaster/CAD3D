@@ -17,7 +17,7 @@ jobs:
         shell: cmd
         run: |
           pip install -r requirements.txt pyinstaller
-          pyinstaller --noconfirm --windowed --name CAD3D --collect-all manifold3d --add-data "cad3d\strings.json;cad3d" run_cad3d.py
+          pyinstaller --noconfirm --windowed --name CAD3D --icon ..\assets\icon.ico --collect-all manifold3d --add-data "cad3d\strings.json;cad3d" --add-data "cad3d\assets;cad3d\assets" run_cad3d.py
       - name: Kouřový test ze zdrojů
         working-directory: desktop
         run: python tests/smoke.py
@@ -62,12 +62,13 @@ jobs:
       - name: Balíček CAD3D.app
         run: |
           mkdir -p CAD3D.app/Contents/MacOS out
+          mkdir -p CAD3D.app/Contents/Resources && cp assets/icon.icns CAD3D.app/Contents/Resources/AppIcon.icns
           cp .build/release/CAD3D CAD3D.app/Contents/MacOS/
           cat > CAD3D.app/Contents/Info.plist <<'EOT'
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict>
-          <key>CFBundleName</key><string>CAD3D</string><key>CFBundleIdentifier</key><string>cz.otto.cad3d</string>
+          <key>CFBundleIconFile</key><string>AppIcon</string><key>CFBundleName</key><string>CAD3D</string><key>CFBundleIdentifier</key><string>cz.otto.cad3d</string>
           <key>CFBundleExecutable</key><string>CAD3D</string><key>CFBundlePackageType</key><string>APPL</string>
           <key>CFBundleVersion</key><string>1</string><key>LSMinimumSystemVersion</key><string>13.0</string>
           <key>NSHighResolutionCapable</key><true/></dict></plist>

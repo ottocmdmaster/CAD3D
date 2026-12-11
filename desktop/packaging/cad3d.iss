@@ -11,6 +11,7 @@ Compression=lzma2
 SolidCompression=yes
 ArchitecturesInstallIn64BitMode=x64compatible
 UninstallDisplayIcon={app}\CAD3D.exe
+SetupIconFile=..\..\assets\icon.ico
 [Tasks]
 Name: "desktopicon"; Description: "Ikona na ploše / Desktop icon"; GroupDescription: "Ikony:"
 [Files]

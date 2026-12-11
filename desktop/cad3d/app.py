@@ -216,6 +216,8 @@ def first_run_language(parent=None):
 
 def main():
     app = QApplication(sys.argv); app.setApplicationName("CAD3D")
+    icon = Path(__file__).parent / "assets" / "icon.png"
+    if icon.exists(): app.setWindowIcon(QIcon(str(icon)))
     first_run_language()
     w = MainWindow(); w.port = api.start_server(w); w.show(); w.set_preset("iso")
     return app.exec()
