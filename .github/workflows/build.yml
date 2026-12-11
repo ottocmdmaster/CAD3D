@@ -1,8 +1,10 @@
 name: build
 on:
   push:
-    branches: [windows-app, linux-app]
+    branches: [windows-app]
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   windows:
     runs-on: windows-latest
@@ -22,8 +24,15 @@ jobs:
       - name: Kouřový test zabaleného CAD3D.exe
         working-directory: desktop
         run: python tests/smoke.py dist/CAD3D/CAD3D.exe
+      - name: Instalátor (Inno Setup) a přenosné zip
+        working-directory: desktop
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" packaging\cad3d.iss
+          Compress-Archive -Path dist\CAD3D -DestinationPath dist-installer\CAD3D-windows.zip
       - uses: actions/upload-artifact@v4
-        with: { name: CAD3D-windows, path: desktop/dist/CAD3D }
+        with: { name: windows, path: "desktop/dist-installer/*" }
   linux:
     runs-on: ubuntu-latest
     steps:
@@ -37,3 +46,49 @@ jobs:
         run: |
           pip install -r requirements.txt
           python tests/smoke.py
+      - name: Sestavení .deb a tar.gz
+        run: |
+          mkdir out
+          (cd desktop && ./packaging/build-deb.sh && cp build/cad3d_1.0_all.deb ../out/)
+          tar czf out/CAD3D-linux.tar.gz --exclude=.venv --exclude=__pycache__ --exclude=build --transform 's#^desktop#CAD3D-linux#' desktop
+      - uses: actions/upload-artifact@v4
+        with: { name: linux, path: out/* }
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sestavení (Swift)
+        run: swift build -c release
+      - name: Balíček CAD3D.app
+        run: |
+          mkdir -p CAD3D.app/Contents/MacOS out
+          cp .build/release/CAD3D CAD3D.app/Contents/MacOS/
+          cat > CAD3D.app/Contents/Info.plist <<'EOT'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+          <key>CFBundleName</key><string>CAD3D</string><key>CFBundleIdentifier</key><string>cz.otto.cad3d</string>
+          <key>CFBundleExecutable</key><string>CAD3D</string><key>CFBundlePackageType</key><string>APPL</string>
+          <key>CFBundleVersion</key><string>1</string><key>LSMinimumSystemVersion</key><string>13.0</string>
+          <key>NSHighResolutionCapable</key><true/></dict></plist>
+          EOT
+          codesign --force --sign - CAD3D.app
+          ditto -c -k --keepParent CAD3D.app out/CAD3D-macOS.zip
+      - uses: actions/upload-artifact@v4
+        with: { name: macos, path: out/* }
+  publish:
+    needs: [windows, linux, macos]
+    if: github.ref == 'refs/heads/windows-app'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: art, merge-multiple: true }
+      - name: Publikace do větve install-files (jediný commit)
+        run: |
+          mkdir pub && cp art/* pub/ && cp desktop/packaging/INSTALL.md pub/INSTALL.md && ls -la pub
+          cd pub && git init -q -b install-files && git config user.name "github-actions" && git config user.email "actions@users.noreply.github.com"
+          git add -A && git commit -q -m "install-files: automatické sestavení ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" install-files
