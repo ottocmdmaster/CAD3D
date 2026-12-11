@@ -37,6 +37,10 @@ enum CommandExecutor {
         case "ungroup": guard let id = j["id"] as? String, d.shape(id)?.children != nil else { return ["error": "id skupiny"] }
             d.ungroup(id); return ["ok": true, "ids": Array(d.selection)]
         case "ask": ChatModel.shared.send(j["text"] as? String ?? ""); return ["ok": true]   // test: pošle zprávu do panelu Claude
+        case "screenshot": let p = NSString(string: j["path"] as? String ?? "~/.cad3d/ws/shot.png").expandingTildeInPath
+            guard let png = ViewportController.shared.snapshotPNG(width: 1000, height: 700) else { return ["error": "snímek se nepodařil"] }
+            try? FileManager.default.createDirectory(atPath: (p as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
+            do { try png.write(to: URL(fileURLWithPath: p)); return ["ok": true, "path": p] } catch { return ["error": "\(error)"] }
         case "camera": ViewportController.shared.setCamera(preset: j["preset"] as? String ?? "iso"); return ["ok": true]
         case "list": return ["shapes": d.shapes.map(describe), "selection": Array(d.selection)]
         case "export": let items = Geometry.evaluate(d.shapes, showHoles: false); let fmt = j["format"] as? String ?? "stl"
@@ -49,7 +53,7 @@ enum CommandExecutor {
             do { try Project.save(to: URL(fileURLWithPath: p)); return ["ok": true, "path": p] } catch { return ["error": "\(error)"] }
         case "load": let p = NSString(string: j["path"] as? String ?? "").expandingTildeInPath
             return Project.load(from: URL(fileURLWithPath: p)) ? ["ok": true] : ["error": "nelze načíst"]
-        default: return ["error": "neznámé op. Platné: add update delete clear undo redo select duplicate boolean group ungroup camera list export save load import"] } }
+        default: return ["error": "neznámé op. Platné: add update delete clear undo redo select duplicate boolean group ungroup camera screenshot list export save load import"] } }
 }
 
 /// API běží na soukromém Unix socketu ~/.cad3d/cad3d.sock (oprávnění jen pro tvého uživatele) – žádný síťový port, nedostane se k němu prohlížeč ani jiný počítač.
@@ -65,25 +69,16 @@ final class APIServer { static let shared = APIServer(); private var listener: N
         listener = l
         l.stateUpdateHandler = { st in if case .ready = st { chmod(APIServer.socketPath, 0o600) } }
         l.newConnectionHandler = { [weak self] c in c.start(queue: .global()); self?.read(c, Data()) }; l.start(queue: .global()) }
+    /// protokol: jeden JSON na řádek → jedna JSON odpověď na řádek (stejné jako desktop verze)
     private func read(_ c: NWConnection, _ buf: Data) {
         c.receive(minimumIncompleteLength: 1, maximumLength: 1 << 20) { [weak self] data, _, done, err in
             var b = buf; if let data { b.append(data) }
-            if let r = b.range(of: Data("\r\n\r\n".utf8)) {
-                let head = String(decoding: b[..<r.lowerBound], as: UTF8.self); let cl = head.lowercased().components(separatedBy: "content-length:").dropFirst().first.flatMap { Int($0.prefix { !$0.isNewline }.trimmingCharacters(in: .whitespaces)) } ?? 0
-                let body = b[r.upperBound...]
-                if body.count >= cl { self?.handle(c, head, Data(body.prefix(cl))); return } }
-            if done || err != nil { c.cancel() } else { self?.read(c, b) } } }
-    private func send(_ c: NWConnection, _ code: Int, _ type: String, _ body: Data) {
-        var h = Data("HTTP/1.1 \(code) OK\r\nContent-Type: \(type)\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n".utf8); h.append(body)
-        c.send(content: h, completion: .contentProcessed { _ in c.cancel() }) }
-    private func handle(_ c: NWConnection, _ head: String, _ body: Data) {
-        let line = head.components(separatedBy: "\r\n")[0].split(separator: " "); let path = line.count > 1 ? String(line[1]) : "/"
+            if let nl = b.firstIndex(of: 10) { self?.handle(c, Data(b[..<nl])); return }
+            if done || err != nil || b.count > 16 << 20 { c.cancel() } else { self?.read(c, b) } } }
+    private func handle(_ c: NWConnection, _ line: Data) {
         Task { @MainActor in
-            if path.hasPrefix("/screenshot") { let png = ViewportController.shared.snapshotPNG(width: 1000, height: 700)
-                if let q = path.split(separator: "?").dropFirst().first, q.hasPrefix("path="), let png { let p = String(q.dropFirst(5)); try? png.write(to: URL(fileURLWithPath: p)); self.send(c, 200, "application/json", Data("{\"ok\":true}".utf8)) }
-                else { self.send(c, 200, "image/png", png ?? Data()) }; return }
-            var j = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any] ?? [:]
-            if path.hasPrefix("/scene") { j = ["op": "list"] }
-            let out = CommandExecutor.run(j); let data = (try? JSONSerialization.data(withJSONObject: out)) ?? Data("{}".utf8)
-            self.send(c, 200, "application/json", data) } }
+            let j = (try? JSONSerialization.jsonObject(with: line)) as? [String: Any]
+            let out = j.map { CommandExecutor.run($0) } ?? ["error": "neplatný JSON"]
+            var data = (try? JSONSerialization.data(withJSONObject: out)) ?? Data("{}".utf8); data.append(10)
+            c.send(content: data, completion: .contentProcessed { _ in c.cancel() }) } }
 }
