@@ -15,8 +15,8 @@ Claude běží přes příkazový řádek **`claude` CLI** (tvoje přihlášení
 |---|---|---|---|
 | macOS (Swift, nativní) | [`ios-app`](https://github.com/ottocmdmaster/CAD3D/tree/ios-app) (kopie `main`) | Swift 5.10, SwiftUI, SceneKit, vlastní BSP CSG | funguje, vyzkoušeno |
 | Linux | [`linux-app`](https://github.com/ottocmdmaster/CAD3D/tree/linux-app) | Python 3.10+, Qt (PySide6), manifold3d | sestaveno a kouřově otestováno na Debianu 13 a v CI (ruční klikání na Linuxu zatím ne) |
-| Instalátory | [`install-files`](https://github.com/ottocmdmaster/CAD3D/tree/install-files) | generuje GitHub Actions | `CAD3D-setup.exe`, `.deb`, macOS `.zip`, … |
 | Windows | [`windows-app`](https://github.com/ottocmdmaster/CAD3D/tree/windows-app) | totéž co Linux (`desktop/`) + PyInstaller, instalátor Inno Setup | sestaveno a kouřově otestováno v CI (na skutečném PC zatím ne) |
+| Instalátory | [`install-files`](https://github.com/ottocmdmaster/CAD3D/tree/install-files) | generuje GitHub Actions | `CAD3D-setup.exe`, `.deb`, macOS `.zip`, … |
 
 Větev `ios-app` obsahuje appku pro Apple počítače (macOS); jméno větve je historické. Linux a Windows sdílejí jeden kód ve složce `desktop/`.
 
