@@ -1,0 +1,8 @@
+.build/
+dist/
+*.app
+.swiftpm/
+.DS_Store
+linux/venv/
+__pycache__/
+*.pyc
