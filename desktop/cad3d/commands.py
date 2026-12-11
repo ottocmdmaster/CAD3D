@@ -82,7 +82,9 @@ def run(app, j: dict) -> dict:
             d.add(s); return {"ok": True, "id": s["id"]}
         if op == "save": return {"ok": True, "path": app.save_project(os.path.expanduser(j.get("path") or "~/projekt.cad3D"))}
         if op == "load": return {"ok": True} if app.load_project(os.path.expanduser(j.get("path", ""))) else {"error": "nelze načíst"}
+        if op == "screenshot":
+            path = Path(os.path.expanduser(j.get("path") or "~/.cad3d/ws/shot.png")); path.parent.mkdir(parents=True, exist_ok=True); path.write_bytes(app.screenshot_png()); return {"ok": True, "path": str(path)}
         if op == "ask": app.ask(j.get("text", "")); return {"ok": True}
-        return {"error": "neznámé op. Platné: add update delete clear undo redo select duplicate boolean group ungroup camera list export import save load"}
+        return {"error": "neznámé op. Platné: add update delete clear undo redo select duplicate boolean group ungroup camera screenshot list export import save load"}
     except Exception as e:
         return {"error": f"{type(e).__name__}: {e}"}
