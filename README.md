@@ -1,17 +1,22 @@
+<p align="center"><img src="assets/icon.png" width="128" alt="CAD3D logo"></p>
+
 # CAD3D
+
+**Česky** · [English](README.en.md)
 
 3D modelář ve stylu Tinkercadu, ve kterém je **Claude přímo v bočním panelu**: napíšeš, co má postavit, a Claude model vyrobí, prohlédne si ho na screenshotu a opraví.
 *A Tinkercad-style 3D modeller with **Claude built into a side panel**: say what to build, Claude builds it, looks at a screenshot and fixes it.*
 
-Claude běží přes příkazový řádek **`claude` CLI** (tvoje přihlášení, žádný API klíč) a appku ovládá příkazem `c3d`.
+Claude běží přes příkazový řádek **`claude` CLI** (tvoje přihlášení, žádný API klíč) a appku ovládá příkazem `c3d` přes **soukromý socket** (žádný localhost ani síťový port, appka je čistě lokální).
 
 ## Verze / Versions
 
 | Platforma | Větev | Technologie | Stav |
 |---|---|---|---|
 | macOS (Swift, nativní) | [`ios-app`](https://github.com/ottocmdmaster/CAD3D/tree/ios-app) (kopie `main`) | Swift 5.10, SwiftUI, SceneKit, vlastní BSP CSG | funguje, vyzkoušeno |
-| Linux | [`linux-app`](https://github.com/ottocmdmaster/CAD3D/tree/linux-app) | Python 3.10+, Qt (PySide6), manifold3d | funguje na macOS/offscreen, **na Linuxu zatím nezkoušeno** |
-| Windows | [`windows-app`](https://github.com/ottocmdmaster/CAD3D/tree/windows-app) | totéž co Linux (`desktop/`) + PyInstaller | **nezkoušeno** |
+| Linux | [`linux-app`](https://github.com/ottocmdmaster/CAD3D/tree/linux-app) | Python 3.10+, Qt (PySide6), manifold3d | sestaveno a kouřově otestováno na Debianu 13 a v CI (ruční klikání na Linuxu zatím ne) |
+| Windows | [`windows-app`](https://github.com/ottocmdmaster/CAD3D/tree/windows-app) | totéž co Linux (`desktop/`) + PyInstaller, instalátor Inno Setup | sestaveno a kouřově otestováno v CI (na skutečném PC zatím ne) |
+| Instalátory | [`install-files`](https://github.com/ottocmdmaster/CAD3D/tree/install-files) | generuje GitHub Actions | `CAD3D-setup.exe`, `.deb`, macOS `.zip`, … |
 
 Větev `ios-app` obsahuje appku pro Apple počítače (macOS); jméno větve je historické. Linux a Windows sdílejí jeden kód ve složce `desktop/`.
 
@@ -35,9 +40,14 @@ Panel spouští `claude -p … --output-format stream-json` v pracovní složce 
 
 Požadavek: nainstalované a přihlášené [Claude Code](https://claude.ai/code) (`claude` v `PATH`).
 
-### Příkaz `c3d` a API
+### Příkaz `c3d` a ovládání appky
 
-Appka naslouchá na `127.0.0.1:7733` (port je v `~/.cad3d_port`). Z terminálu:
+Appka **nepoužívá žádný síťový port ani localhost**. Ovládá se přes soukromý kanál, který vidí jen tvůj uživatel:
+
+- macOS a Linux: Unix socket `~/.cad3d/cad3d.sock` (oprávnění `0600`, složka `0700`),
+- Windows: pojmenovaná roura `\\.\pipe\cad3d-<uživatel>` (přístup jen pro tvého uživatele).
+
+Protokol je jednoduchý: pošleš **jeden JSON na řádek** a dostaneš **jednu JSON odpověď na řádek**. Prohlížeč ani jiný počítač se k němu nedostanou. Z terminálu:
 
 ```sh
 ~/.cad3d/bin/c3d '{"op":"add","kind":"box","size":[40,40,10],"color":"#8B5A2B"}'
@@ -55,11 +65,40 @@ Appka naslouchá na `127.0.0.1:7733` (port je v `~/.cad3d_port`). Z terminálu:
 | `group`, `ungroup` | `ids`, `name`, `color` / `id` |
 | `boolean` | `type` (union, subtract, intersect), `ids` (první minus ostatní) |
 | `camera` | `preset` (iso, front, right, left, back, top) |
+| `screenshot` | `path` (uloží PNG aktuálního pohledu) |
 | `import`, `export` | `path`, `scale`, `position` / `format` (stl, obj), `path` |
 | `save`, `load` | `path` (`.cad3D`) |
 | `clear`, `undo`, `redo`, `list` | |
 
 Více příkazů najednou: `{"ops":[{…},{…}]}`.
+
+## Instalace přes apt a brew
+
+Repozitář je soukromý, takže balíčky se stahují s tvým přihlášením přes [GitHub CLI](https://cli.github.com/) (`gh auth login`, jednou). Hotové balíčky vždy čerstvě sestavuje GitHub Actions do větve `install-files`.
+
+### apt (Debian / Ubuntu)
+
+```sh
+gh api -H "Accept: application/vnd.github.raw" \
+  "repos/ottocmdmaster/CAD3D/contents/cad3d_1.0_all.deb?ref=install-files" > cad3d.deb
+sudo apt install ./cad3d.deb      # apt sám doinstaluje závislosti (python3-venv, …)
+cad3d                             # spuštění (nebo z menu aplikací)
+```
+
+Při instalaci si balíček sám vytvoří virtuální prostředí v `/opt/cad3d` a stáhne PySide6, manifold3d a numpy, takže potřebuje internet. Aktualizace: stáhni nový `.deb` a spusť `sudo apt install ./cad3d.deb` znovu. Odinstalace: `sudo apt remove cad3d`.
+
+Skutečný apt repozitář (`apt install cad3d` bez stahování souboru) zatím není: u soukromého repa by apt potřeboval přihlášení. Kdyby repo bylo veřejné, stačilo by `curl -LO https://github.com/ottocmdmaster/CAD3D/raw/install-files/cad3d_1.0_all.deb`.
+
+### brew (macOS)
+
+```sh
+export HOMEBREW_GITHUB_API_TOKEN=$(gh auth token)   # token pro stažení ze soukromého repa
+brew tap ottocmdmaster/cad3d git@github.com:ottocmdmaster/CAD3D.git
+brew trust ottocmdmaster/cad3d                       # Homebrew 7 vyžaduje důvěru k cizímu tapu
+brew install --cask ottocmdmaster/cad3d/cad3d        # nainstaluje CAD3D.app do Aplikací
+```
+
+Potřebuješ SSH klíč s přístupem k repu (tap se klonuje přes `git@github.com`; klon má ~110 MB, protože repo obsahuje i větev s instalátory). Token je potřeba jen při instalaci. Aktualizace: `brew reinstall --cask cad3d` (token musí být nastavený). Odinstalace: `brew uninstall --cask cad3d` (s `--zap` smaže i `~/.cad3d`). Postup jsem vyzkoušel (tap, trust, instalace, odinstalace).
 
 ## Instalace a spuštění
 
@@ -94,7 +133,11 @@ build-windows.bat             & rem samostatný dist\CAD3D\CAD3D.exe (PyInstalle
 
 ```
 Sources/CAD3D/      macOS appka (Swift): Model, Geometry (BSP CSG), Viewport, API, ChatPanel, Library, Project, Lang/Strings
-desktop/cad3d/      Linux/Windows appka (Python): core (model+geometrie), viewport, app (Qt UI), chat, api, commands, i18n
+desktop/cad3d/      Linux/Windows appka (Python): core (model+geometrie), viewport, app (Qt UI), chat, api (socket/roura), commands, i18n
+desktop/tests/      kouřový test (spustí appku offscreen a ovládá ji přes soukromý socket)
+assets/             logo a ikony (svg, png, icns, ico)
+Casks/              Homebrew cask (tap)
+.github/workflows/  sestavení všech instalátorů + testy (větev windows-app)
 ```
 
 ## Omezení
@@ -105,11 +148,3 @@ desktop/cad3d/      Linux/Windows appka (Python): core (model+geometrie), viewpo
 - Linux a Windows verze nebyly zkoušeny na cílových systémech, jen na macOS (offscreen).
 
 ---
-
-## English summary
-
-CAD3D is a Tinkercad-style 3D modeller with a Claude side panel. Claude runs through the `claude` CLI (no API key) and drives the app with the `c3d` command / local HTTP API (`127.0.0.1:7733`).
-
-- **macOS:** `swift build -c release` (branch `ios-app` / `main`).
-- **Linux / Windows:** Python + Qt + manifold3d in `desktop/` (`./run.sh`, `run.bat`, `install-linux.sh`, `packaging/build-deb.sh`, `build-windows.bat`). Branches `linux-app` / `windows-app`. Not yet tested on real Linux/Windows machines.
-- Shapes, holes, booleans, colour-preserving groups, 3D text, STL library (`~/Documents/cad3D`), undo/redo, `.cad3D` project files (scene + history + Claude chat), 18 UI languages.
