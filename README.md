@@ -1,9 +1,115 @@
 # CAD3D
 
-Nativní 3D modelář (jako Tinkercad) s Claude v bočním panelu. / Native 3D modeller (Tinkercad-like) with Claude in a side panel.
+3D modelář ve stylu Tinkercadu, ve kterém je **Claude přímo v bočním panelu**: napíšeš, co má postavit, a Claude model vyrobí, prohlédne si ho na screenshotu a opraví.
+*A Tinkercad-style 3D modeller with **Claude built into a side panel**: say what to build, Claude builds it, looks at a screenshot and fixes it.*
 
-- **macOS**: Swift + SceneKit (`swift build -c release`), vlastní BSP CSG, HTTP API na `127.0.0.1:7733`, příkaz `c3d`.
-- Claude běží přes `claude` CLI (žádný API klíč), model ovládá příkazem `~/.cad3d/bin/c3d`.
-- Formát projektu `.cad3D` (JSON): scéna, díry, skupiny, kroky zpět, historie chatu.
-- 18 jazyků (menu Jazyk / Language, výběr při prvním spuštění).
-- Knihovna STL: `~/Documents/cad3D`.
+Claude běží přes příkazový řádek **`claude` CLI** (tvoje přihlášení, žádný API klíč) a appku ovládá příkazem `c3d`.
+
+## Verze / Versions
+
+| Platforma | Větev | Technologie | Stav |
+|---|---|---|---|
+| macOS (Swift, nativní) | [`ios-app`](https://github.com/ottocmdmaster/CAD3D/tree/ios-app) (kopie `main`) | Swift 5.10, SwiftUI, SceneKit, vlastní BSP CSG | funguje, vyzkoušeno |
+| Linux | [`linux-app`](https://github.com/ottocmdmaster/CAD3D/tree/linux-app) | Python 3.10+, Qt (PySide6), manifold3d | funguje na macOS/offscreen, **na Linuxu zatím nezkoušeno** |
+| Windows | [`windows-app`](https://github.com/ottocmdmaster/CAD3D/tree/windows-app) | totéž co Linux (`desktop/`) + PyInstaller | **nezkoušeno** |
+
+Větev `ios-app` obsahuje appku pro Apple počítače (macOS); jméno větve je historické. Linux a Windows sdílejí jeden kód ve složce `desktop/`.
+
+## Co umí
+
+- **Tvary:** box, koule, válec, kužel, torus, jehlan, klín, 3D text.
+- **Díry:** tvar označený jako díra se odečte od překrývajících se těles.
+- **Booleany:** sjednocení, odečtení, průnik.
+- **Skupiny:** sjednotí tvary do jednoho; každý člen si drží svou barvu, díry se odečtou; jde je zase rozdělit.
+- **Ovládání myší:** tažením se otáčí kamera, pravé tlačítko/kolečko posouvá a přibližuje, klik vybírá, tažení vybraného tvaru ho posouvá po podložce (s Option/Alt nahoru a dolů).
+- **Inspektor:** pozice, rozměry, rotace, barva, díra.
+- **Undo/redo**, duplikování, mazání.
+- **Knihovna STL:** tlačítko `STL` vlevo nahoře otevře seznam souborů ze složky `~/Documents/cad3D` s náhledy; klik vloží model do scény.
+- **Export:** STL (binární) a OBJ.
+- **Formát projektu `.cad3D`:** JSON s celou scénou (včetně děr a skupin), historií kroků zpět/vpřed, konverzací s Claude a nastavením. Scéna se ukládá automaticky (`~/.cad3d/autosave.cad3D`) a po spuštění se obnoví i s chatem. Formát je shodný na všech platformách.
+- **18 jazyků:** čeština, English, Deutsch, Français, Español, Italiano, Polski, Slovenčina, Português, Nederlands, Русский, Українська, 日本語, 中文, 한국어, Türkçe, Svenska, Magyar. Jazyk se volí v menu *Jazyk / Language*, při prvním spuštění se appka zeptá. Claude odpovídá ve zvoleném jazyce.
+
+## Claude v panelu
+
+Panel spouští `claude -p … --output-format stream-json` v pracovní složce `~/.cad3d/ws`, kde appka při každé zprávě vygeneruje `CLAUDE.md` s popisem API. Claude smí použít jen příkaz `c3d` a nástroj `Read` (pro prohlížení screenshotů). Konverzace se ukládá a navazuje (`--resume`).
+
+Požadavek: nainstalované a přihlášené [Claude Code](https://claude.ai/code) (`claude` v `PATH`).
+
+### Příkaz `c3d` a API
+
+Appka naslouchá na `127.0.0.1:7733` (port je v `~/.cad3d_port`). Z terminálu:
+
+```sh
+~/.cad3d/bin/c3d '{"op":"add","kind":"box","size":[40,40,10],"color":"#8B5A2B"}'
+~/.cad3d/bin/c3d list
+~/.cad3d/bin/c3d shot /tmp/model.png iso     # screenshot (kamera se sama vycentruje)
+```
+
+(V Linux/Windows verzi je totéž `cad3d --cli …`.) Souřadnice jsou v mm, osa Z směřuje nahoru, `position` je střed základny a spodek tvaru.
+
+| `op` | parametry |
+|---|---|
+| `add` | `kind` (box, sphere, cylinder, cone, torus, pyramid, wedge, text), `name`, `position`, `size`, `rotation`, `color`, `hole`, `text`, `sides` |
+| `update` | `id` + libovolná z polí výše |
+| `delete`, `duplicate`, `select` | `id` / `ids` |
+| `group`, `ungroup` | `ids`, `name`, `color` / `id` |
+| `boolean` | `type` (union, subtract, intersect), `ids` (první minus ostatní) |
+| `camera` | `preset` (iso, front, right, left, back, top) |
+| `import`, `export` | `path`, `scale`, `position` / `format` (stl, obj), `path` |
+| `save`, `load` | `path` (`.cad3D`) |
+| `clear`, `undo`, `redo`, `list` | |
+
+Více příkazů najednou: `{"ops":[{…},{…}]}`.
+
+## Instalace a spuštění
+
+### macOS
+
+```sh
+swift build -c release        # binárka v .build/release/CAD3D
+```
+
+Chceš-li `.app`, zabal binárku do `CAD3D.app/Contents/MacOS/` s `Info.plist` a podepiš ad-hoc: `codesign --force --sign - CAD3D.app`. Při blokaci Gatekeeperem otevři přes pravé tlačítko → Otevřít.
+
+### Linux (`linux-app`, složka `desktop/`)
+
+```sh
+cd desktop
+./run.sh                      # vytvoří .venv, doinstaluje závislosti a spustí
+./install-linux.sh            # nebo trvalá instalace bez sudo (příkaz `cad3d` + položka v menu)
+packaging/build-deb.sh        # nebo balíček .deb (Debian/Ubuntu)
+```
+
+Potřebuje Python 3.10+ a `python3-venv`. Viewport je softwarový (QPainter), takže nepotřebuje OpenGL.
+
+### Windows (`windows-app`, složka `desktop/`)
+
+```bat
+cd desktop
+run.bat                       & rem ze zdrojů
+build-windows.bat             & rem samostatný dist\CAD3D\CAD3D.exe (PyInstaller)
+```
+
+## Struktura
+
+```
+Sources/CAD3D/      macOS appka (Swift): Model, Geometry (BSP CSG), Viewport, API, ChatPanel, Library, Project, Lang/Strings
+desktop/cad3d/      Linux/Windows appka (Python): core (model+geometrie), viewport, app (Qt UI), chat, api, commands, i18n
+```
+
+## Omezení
+
+- Skupina má při exportu do STL jedno sjednocené těleso; barvy se do STL nepřenášejí.
+- Barevné díly skupiny: při překrytí vyhrává později vybrané těleso; vnořená skupina se bere jako jedna barva.
+- Desktop verze kreslí softwarově (stovky až nízké tisíce trojúhelníků plynule, velmi složité modely zpomalí).
+- Linux a Windows verze nebyly zkoušeny na cílových systémech, jen na macOS (offscreen).
+
+---
+
+## English summary
+
+CAD3D is a Tinkercad-style 3D modeller with a Claude side panel. Claude runs through the `claude` CLI (no API key) and drives the app with the `c3d` command / local HTTP API (`127.0.0.1:7733`).
+
+- **macOS:** `swift build -c release` (branch `ios-app` / `main`).
+- **Linux / Windows:** Python + Qt + manifold3d in `desktop/` (`./run.sh`, `run.bat`, `install-linux.sh`, `packaging/build-deb.sh`, `build-windows.bat`). Branches `linux-app` / `windows-app`. Not yet tested on real Linux/Windows machines.
+- Shapes, holes, booleans, colour-preserving groups, 3D text, STL library (`~/Documents/cad3D`), undo/redo, `.cad3D` project files (scene + history + Claude chat), 18 UI languages.
