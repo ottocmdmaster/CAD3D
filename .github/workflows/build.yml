@@ -1,0 +1,39 @@
+name: build
+on:
+  push:
+    branches: [windows-app, linux-app]
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Sestavení CAD3D.exe (PyInstaller)
+        working-directory: desktop
+        shell: cmd
+        run: |
+          pip install -r requirements.txt pyinstaller
+          pyinstaller --noconfirm --windowed --name CAD3D --collect-all manifold3d --add-data "cad3d\strings.json;cad3d" run_cad3d.py
+      - name: Kouřový test ze zdrojů
+        working-directory: desktop
+        run: python tests/smoke.py
+      - name: Kouřový test zabaleného CAD3D.exe
+        working-directory: desktop
+        run: python tests/smoke.py dist/CAD3D/CAD3D.exe
+      - uses: actions/upload-artifact@v4
+        with: { name: CAD3D-windows, path: desktop/dist/CAD3D }
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Knihovny pro Qt (offscreen)
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3
+      - name: Kouřový test
+        working-directory: desktop
+        run: |
+          pip install -r requirements.txt
+          python tests/smoke.py
