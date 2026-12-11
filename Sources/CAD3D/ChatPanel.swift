@@ -12,17 +12,18 @@ import SwiftUI
     static let bin = NSHomeDirectory() + "/.cad3d/bin/c3d"
     func prepare() { try? FileManager.default.createDirectory(atPath: ws, withIntermediateDirectories: true)
         try? FileManager.default.createDirectory(atPath: (Self.bin as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
-        let port = APIServer.shared.port
         let script = """
         #!/bin/sh
-        # c3d – příkazový řádek pro appku CAD3D.  c3d '<json>'   c3d list   c3d shot [soubor.png]
-        P=$(cat "$HOME/.cad3d_port" 2>/dev/null || echo \(port))
+        # c3d – příkazový řádek pro appku CAD3D (soukromý Unix socket, žádný síťový port).  c3d '<json>'   c3d list   c3d shot [soubor.png] [preset]
+        S="$HOME/.cad3d/cad3d.sock"
+        [ -S "$S" ] || { echo '{"error":"CAD3D neběží"}'; exit 1; }
+        C="curl -s --unix-socket $S"
         case "$1" in
-          list) exec curl -s -X POST "http://127.0.0.1:$P/cmd" -d '{"op":"list"}' ;;
-          shot) curl -s -X POST "http://127.0.0.1:$P/cmd" -d '{"op":"camera","preset":"'"${3:-iso}"'"}' >/dev/null; sleep 1
-                curl -s "http://127.0.0.1:$P/screenshot?path=${2:-$HOME/.cad3d/ws/shot.png}"; echo; echo "${2:-$HOME/.cad3d/ws/shot.png}" ;;
-          "") cat | curl -s -X POST "http://127.0.0.1:$P/cmd" -d @- ;;
-          *) exec curl -s -X POST "http://127.0.0.1:$P/cmd" -d "$1" ;;
+          list) exec $C -X POST http://c3d/cmd -d '{"op":"list"}' ;;
+          shot) $C -X POST http://c3d/cmd -d '{"op":"camera","preset":"'"${3:-iso}"'"}' >/dev/null; sleep 1
+                $C "http://c3d/screenshot?path=${2:-$HOME/.cad3d/ws/shot.png}" >/dev/null; echo "${2:-$HOME/.cad3d/ws/shot.png}" ;;
+          "") cat | $C -X POST http://c3d/cmd -d @- ;;
+          *) exec $C -X POST http://c3d/cmd -d "$1" ;;
         esac
         """
         try? script.write(toFile: Self.bin, atomically: true, encoding: .utf8)
@@ -49,7 +50,7 @@ import SwiftUI
     func send(_ text: String) { guard !busy, !text.isEmpty else { return }
         msgs.append(Msg(role: "user", text: text)); busy = true; prepare()
         let p = Process(); p.executableURL = URL(fileURLWithPath: NSHomeDirectory() + "/.local/bin/claude"); p.currentDirectoryURL = URL(fileURLWithPath: ws)
-        var args = ["-p", text, "--output-format", "stream-json", "--verbose", "--allowedTools", "Bash(\(Self.bin):*)", "Bash(curl:*)", "Read"]
+        var args = ["-p", text, "--output-format", "stream-json", "--verbose", "--allowedTools", "Bash(\(Self.bin):*)", "Read"]
         args += ["--append-system-prompt", Lang.code == "cs" ? "Odpovídej česky." : "Reply in \(Lang.englishName)."]
         if let s = session { args += ["--resume", s] }; p.arguments = args
         var env = ProcessInfo.processInfo.environment; env["PATH"] = "/opt/homebrew/bin:/usr/local/bin:" + NSHomeDirectory() + "/.local/bin:/usr/bin:/bin"; p.environment = env
