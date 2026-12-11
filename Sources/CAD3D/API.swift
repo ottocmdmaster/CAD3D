@@ -52,11 +52,19 @@ enum CommandExecutor {
         default: return ["error": "neznámé op. Platné: add update delete clear undo redo select duplicate boolean group ungroup camera list export save load import"] } }
 }
 
-final class APIServer { static let shared = APIServer(); var port: UInt16 = 7733; private var listener: NWListener?
-    func start() { for p in UInt16(7733)...7760 { if let l = try? NWListener(using: .tcp, on: NWEndpoint.Port(rawValue: p)!) { listener = l; port = p; break } }
-        guard let l = listener else { return }
-        l.newConnectionHandler = { [weak self] c in c.start(queue: .global()); self?.read(c, Data()) }; l.start(queue: .global())
-        try? "\(port)".write(toFile: NSHomeDirectory() + "/.cad3d_port", atomically: true, encoding: .utf8) }
+/// API běží na soukromém Unix socketu ~/.cad3d/cad3d.sock (oprávnění jen pro tvého uživatele) – žádný síťový port, nedostane se k němu prohlížeč ani jiný počítač.
+final class APIServer { static let shared = APIServer(); private var listener: NWListener?
+    static let dir = NSHomeDirectory() + "/.cad3d"; static let socketPath = dir + "/cad3d.sock"
+    func start() {
+        let fm = FileManager.default
+        try? fm.createDirectory(atPath: Self.dir, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+        try? fm.setAttributes([.posixPermissions: 0o700], ofItemAtPath: Self.dir)
+        try? fm.removeItem(atPath: Self.socketPath)
+        let params = NWParameters.tcp; params.requiredLocalEndpoint = NWEndpoint.unix(path: Self.socketPath)
+        guard let l = try? NWListener(using: params) else { print("CAD3D: nelze otevřít socket"); return }
+        listener = l
+        l.stateUpdateHandler = { st in if case .ready = st { chmod(APIServer.socketPath, 0o600) } }
+        l.newConnectionHandler = { [weak self] c in c.start(queue: .global()); self?.read(c, Data()) }; l.start(queue: .global()) }
     private func read(_ c: NWConnection, _ buf: Data) {
         c.receive(minimumIncompleteLength: 1, maximumLength: 1 << 20) { [weak self] data, _, done, err in
             var b = buf; if let data { b.append(data) }
