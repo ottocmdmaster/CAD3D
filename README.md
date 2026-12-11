@@ -16,6 +16,7 @@ Claude běží přes příkazový řádek **`claude` CLI** (tvoje přihlášení
 | macOS (Swift, nativní) | [`ios-app`](https://github.com/ottocmdmaster/CAD3D/tree/ios-app) (kopie `main`) | Swift 5.10, SwiftUI, SceneKit, vlastní BSP CSG | funguje, vyzkoušeno |
 | Linux | [`linux-app`](https://github.com/ottocmdmaster/CAD3D/tree/linux-app) | Python 3.10+, Qt (PySide6), manifold3d | sestaveno a kouřově otestováno na Debianu 13 a v CI (ruční klikání na Linuxu zatím ne) |
 | Windows | [`windows-app`](https://github.com/ottocmdmaster/CAD3D/tree/windows-app) | totéž co Linux (`desktop/`) + PyInstaller, instalátor Inno Setup | sestaveno a kouřově otestováno v CI (na skutečném PC zatím ne) |
+| iPhone + iPad | [`ios-app-mobile`](https://github.com/ottocmdmaster/CAD3D/tree/ios-app-mobile) | Swift, SwiftUI, SceneKit (sdílí model a geometrii s macOS), Xcode projekt z `ios/project.yml` | sestaveno a spuštěno v simulátoru, na skutečném zařízení zatím ne |
 | Instalátory | [`install-files`](https://github.com/ottocmdmaster/CAD3D/tree/install-files) | generuje GitHub Actions | `CAD3D-setup.exe`, `.deb`, macOS `.zip`, … |
 
 Větev `ios-app` obsahuje appku pro Apple počítače (macOS); jméno větve je historické. Linux a Windows sdílejí jeden kód ve složce `desktop/`.
@@ -129,10 +130,21 @@ run.bat                       & rem ze zdrojů
 build-windows.bat             & rem samostatný dist\CAD3D\CAD3D.exe (PyInstaller)
 ```
 
+## Mobilní appka (iPhone a iPad)
+
+Větev [`ios-app-mobile`](https://github.com/ottocmdmaster/CAD3D/tree/ios-app-mobile). Je to nativní appka (SwiftUI + SceneKit), která sdílí model, geometrii (booleany, díry, skupiny) a formát `.cad3D` s macOS verzí.
+
+- **Ovládání dotykem:** jedním prstem otáčíš kameru, dvěma posouváš a zoomuješ. Klepnutím vybereš tvar, vybraný tvar táhneš po podložce. Tlačítko „Více“ zapne výběr více tvarů. Pozici, rozměry, rotaci, barvu a díru měníš ve Vlastnostech.
+- **iPad:** Vlastnosti a Claude jsou trvale v panelu vpravo. **iPhone:** otevírají se v dolním panelu.
+- **Úložiště modelů je lokální v zařízení:** složka `cad3D` v dokumentech appky (vidíš ji v appce Soubory pod CAD3D). Menu (…) → Knihovna: modely STL s náhledy (klepnutí je vloží), projekty `.cad3D`, ukládání projektu i STL do zařízení a přidání souboru ze Souborů.
+- **Claude přes API:** na iPhonu neběží `claude` CLI, proto appka volá Anthropic API přímo. API klíč vložíš v Nastavení, ukládá se jen do Keychainu zařízení a posílá se jen na `api.anthropic.com`. Claude má nástroj na úpravy modelu a nástroj na screenshot pro kontrolu výsledku. Model lze zvolit (Sonnet, Opus, Haiku 5.5).
+- **Sestavení:** `brew install xcodegen`, pak `cd ios && xcodegen generate` a otevři `CAD3D.xcodeproj` v Xcode (pro zařízení nastav Team pro podepisování).
+- **Zatím chybí/liší se:** není knihovna s náhledy ve složce na Macu (jen lokální úložiště), nové texty mobilní appky nejsou přeložené do všech 18 jazyků (mimo češtinu a angličtinu se zobrazí anglicky), nesestavuje se v GitHub Actions a nemá přihlášení přes Google.
+
 ## Struktura
 
 ```
-Sources/CAD3D/      macOS appka (Swift): Model, Geometry (BSP CSG), Viewport, API, ChatPanel, Library, Project, Lang/Strings
+Sources/CAD3D/      macOS appka (Swift; Model, Geometry, Commands, Panels, Viewport sdílí i iOS): Model, Geometry (BSP CSG), Viewport, API, ChatPanel, Library, Project, Lang/Strings
 desktop/cad3d/      Linux/Windows appka (Python): core (model+geometrie), viewport, app (Qt UI), chat, api (socket/roura), commands, i18n
 desktop/tests/      kouřový test (spustí appku offscreen a ovládá ji přes soukromý socket)
 assets/             logo a ikony (svg, png, icns, ico)
