@@ -127,7 +127,7 @@ struct ShapesSheet: View { @ObservedObject var doc: Document; var close: () -> V
 }
 
 struct ChatPanel: View {
-    @ObservedObject var chat = ChatModel.shared; @State private var text = ""
+    @ObservedObject var chat = ChatModel.shared; @State private var text = ""; @State private var showLogin = false
     var body: some View { VStack(spacing: 0) {
         ScrollViewReader { sp in ScrollView { LazyVStack(alignment: .leading, spacing: 8) {
             ForEach(chat.msgs) { m in bubble(m).id(m.id) } }.padding(10) }
@@ -135,8 +135,13 @@ struct ChatPanel: View {
         Divider()
         HStack { TextField(T("Zpráva pro Claude…", "Message to Claude…"), text: $text, axis: .vertical).lineLimit(1...4).textFieldStyle(.roundedBorder).onSubmit(send)
             if chat.busy { ProgressView() } else { Button(action: send) { Image(systemName: "arrow.up.circle.fill").font(.title) }.disabled(text.isEmpty) } }.padding(8)
-    } }
-    func send() { let t = text.trimmingCharacters(in: .whitespacesAndNewlines); guard !t.isEmpty else { return }; text = ""; chat.send(t) }
+    }
+    .sheet(isPresented: $showLogin) { NavigationStack { LoginView(done: { showLogin = false }).navigationTitle("Login").navigationBarTitleDisplayMode(.inline) }.presentationDetents([.medium, .large]) } }
+    func send() { let t = text.trimmingCharacters(in: .whitespacesAndNewlines); guard !t.isEmpty else { return }; text = ""
+        if t == "/login" { showLogin = true; return }
+        if t == "/logout" { KeyStore.key = nil; chat.msgs.append(.init(role: "info", text: T("Odhlášeno.", "Logged out."))); return }
+        if KeyStore.key?.isEmpty ?? true { showLogin = true; chat.msgs.append(.init(role: "info", text: T("Nejdřív se přihlas.", "Please log in first."))); return }
+        chat.send(t) }
     @ViewBuilder func bubble(_ m: ChatModel.Msg) -> some View {
         switch m.role {
         case "user": HStack { Spacer(minLength: 40); Text(m.text).padding(10).background(Color.accentColor.opacity(0.2), in: RoundedRectangle(cornerRadius: 12)) }
@@ -149,12 +154,33 @@ struct SettingsView: View {
     @State private var key = KeyStore.key ?? ""; @AppStorage("model") var model = ChatModel.models[0].0
     var body: some View { Form {
         Section("Claude") {
-            SecureField("API key (sk-ant-…)", text: $key).textInputAutocapitalization(.never).autocorrectionDisabled().onChange(of: key) { _, v in KeyStore.key = v.trimmingCharacters(in: .whitespacesAndNewlines) }
+            NavigationLink { LoginView(done: {}) } label: { Label(KeyStore.key?.isEmpty == false ? T("Přihlášen (změnit / odhlásit)", "Logged in (change / log out)") : T("Přihlásit se (/login)", "Log in (/login)"), systemImage: "person.crop.circle") }
             Picker(T("Model", "Model"), selection: $model) { ForEach(ChatModel.models, id: \.0) { Text($0.1).tag($0.0) } }
-            Text(T("Klíč se ukládá jen do Keychainu tohoto zařízení a posílá se pouze na api.anthropic.com.", "The key is stored only in this device's Keychain and sent only to api.anthropic.com.")).font(.caption).foregroundStyle(.secondary)
         }
         Section("iCloud") { Toggle(T("Přenos modelů přes iCloud Drive", "Transfer models via iCloud Drive"), isOn: $icloud).onChange(of: icloud) { _, v in CloudSync.enabled = v; if v { LocalStore.shared.sync() } }
             Text(T("Modely zůstávají ve složce cad3D v zařízení; iCloud je jen kopíruje do iCloud Drive → CAD3D, odkud se objeví na Macu v ~/Documents/cad3D.", "Models stay in the cad3D folder on the device; iCloud only copies them to iCloud Drive → CAD3D, from where they appear on the Mac in ~/Documents/cad3D.")).font(.caption).foregroundStyle(.secondary) }
         Section { LanguagePicker() }
     } }
+}
+
+/// Klasické menu přihlášení (jako /login v claude CLI): volba způsobu přihlášení.
+struct LoginView: View {
+    var done: () -> Void
+    @Environment(\.openURL) var openURL
+    @State private var step = 0; @State private var key = ""; @State private var loggedIn = KeyStore.key?.isEmpty == false
+    var body: some View {
+        if step == 1 { Form {
+            Section(T("Anthropic Console – API klíč", "Anthropic Console – API key")) {
+                Button { openURL(URL(string: "https://console.anthropic.com/settings/keys")!) } label: { Label(T("1. Otevřít stránku s API klíči", "1. Open the API keys page"), systemImage: "safari") }
+                SecureField("2. sk-ant-…", text: $key).textInputAutocapitalization(.never).autocorrectionDisabled()
+                Button { KeyStore.key = key.trimmingCharacters(in: .whitespacesAndNewlines); ChatModel.shared.msgs.append(.init(role: "info", text: T("Přihlášeno přes Anthropic Console.", "Logged in via Anthropic Console."))); loggedIn = true; done() } label: { Label(T("3. Přihlásit", "3. Log in"), systemImage: "checkmark.circle") }.disabled(key.count < 20)
+                Text(T("Klíč se ukládá jen do Keychainu tohoto zařízení a posílá se pouze na api.anthropic.com. Platí se z účtu Console (API).", "The key is stored only in this device's Keychain and sent only to api.anthropic.com. Billed to your Console (API) account.")).font(.caption).foregroundStyle(.secondary) } }
+        } else { Form {
+            Section(T("Vyber způsob přihlášení", "Select login method")) {
+                Button { step = 1 } label: { VStack(alignment: .leading) { Text("1. Anthropic Console account"); Text(T("Platba za použití API", "API usage billing")).font(.caption).foregroundStyle(.secondary) } }
+                VStack(alignment: .leading) { Text("2. Claude account with subscription"); Text(T("Není dostupné: Anthropic povoluje přihlášení předplatným jen v Claude Code, ne v cizích appkách.", "Not available: Anthropic only allows subscription login in Claude Code, not in third-party apps.")).font(.caption) }.foregroundStyle(.secondary)
+            }
+            if loggedIn { Section { Button(role: .destructive) { KeyStore.key = nil; loggedIn = false } label: { Label(T("Odhlásit (/logout)", "Log out (/logout)"), systemImage: "rectangle.portrait.and.arrow.right") } } }
+        } }
+    }
 }
