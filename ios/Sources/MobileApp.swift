@@ -163,24 +163,39 @@ struct SettingsView: View {
     } }
 }
 
-/// Klasické menu přihlášení (jako /login v claude CLI): volba způsobu přihlášení.
+/// Menu přihlášení ve stylu `claude` /login
 struct LoginView: View {
     var done: () -> Void
     @Environment(\.openURL) var openURL
-    @State private var step = 0; @State private var key = ""; @State private var loggedIn = KeyStore.key?.isEmpty == false
-    var body: some View {
-        if step == 1 { Form {
-            Section(T("Anthropic Console – API klíč", "Anthropic Console – API key")) {
-                Button { openURL(URL(string: "https://console.anthropic.com/settings/keys")!) } label: { Label(T("1. Otevřít stránku s API klíči", "1. Open the API keys page"), systemImage: "safari") }
-                SecureField("2. sk-ant-…", text: $key).textInputAutocapitalization(.never).autocorrectionDisabled()
-                Button { KeyStore.key = key.trimmingCharacters(in: .whitespacesAndNewlines); ChatModel.shared.msgs.append(.init(role: "info", text: T("Přihlášeno přes Anthropic Console.", "Logged in via Anthropic Console."))); loggedIn = true; done() } label: { Label(T("3. Přihlásit", "3. Log in"), systemImage: "checkmark.circle") }.disabled(key.count < 20)
-                Text(T("Klíč se ukládá jen do Keychainu tohoto zařízení a posílá se pouze na api.anthropic.com. Platí se z účtu Console (API).", "The key is stored only in this device's Keychain and sent only to api.anthropic.com. Billed to your Console (API) account.")).font(.caption).foregroundStyle(.secondary) } }
-        } else { Form {
-            Section(T("Vyber způsob přihlášení", "Select login method")) {
-                Button { step = 1 } label: { VStack(alignment: .leading) { Text("1. Anthropic Console account"); Text(T("Platba za použití API", "API usage billing")).font(.caption).foregroundStyle(.secondary) } }
-                VStack(alignment: .leading) { Text("2. Claude account with subscription"); Text(T("Není dostupné: Anthropic povoluje přihlášení předplatným jen v Claude Code, ne v cizích appkách.", "Not available: Anthropic only allows subscription login in Claude Code, not in third-party apps.")).font(.caption) }.foregroundStyle(.secondary)
-            }
-            if loggedIn { Section { Button(role: .destructive) { KeyStore.key = nil; loggedIn = false } label: { Label(T("Odhlásit (/logout)", "Log out (/logout)"), systemImage: "rectangle.portrait.and.arrow.right") } } }
-        } }
-    }
+    @State private var step = 0; @State private var key = ""; @State private var sel = 1; @State private var note: String?
+    @State private var loggedIn = KeyStore.key?.isEmpty == false
+    let items = [("Claude account with subscription", "Individual, Team, or Enterprise"), ("Anthropic Console account", "API usage billing"), ("3rd-party platform", "Bedrock, Microsoft Foundry, Google Vertex AI")]
+    var body: some View { Group { if step == 1 { consoleStep } else { menu } }.font(.system(.body, design: .monospaced)) }
+
+    var menu: some View { ScrollView { VStack(alignment: .leading, spacing: 14) {
+        Text("Login").bold()
+        Text("Claude Code can be used with your Claude subscription or billed based on API usage through your Console account.").foregroundStyle(.secondary)
+        Text("Select login method:")
+        VStack(alignment: .leading, spacing: 10) { ForEach(0..<3, id: \.self) { i in
+            Button { sel = i + 1; choose(i + 1) } label: { HStack(alignment: .top, spacing: 6) {
+                Text(sel == i + 1 ? "❯" : " ").foregroundStyle(.orange)
+                (Text("\(i + 1). \(items[i].0)").foregroundColor(sel == i + 1 ? .orange : .primary) + Text(" · \(items[i].1)").foregroundColor(.secondary)).multilineTextAlignment(.leading) } }.buttonStyle(.plain) } }
+        if let n = note { Text(n).font(.system(.callout, design: .monospaced)).foregroundStyle(.red) }
+        if loggedIn { Button(role: .destructive) { KeyStore.key = nil; loggedIn = false; note = nil } label: { Text("/logout") }.padding(.top, 8) }
+        Text("tap to select").foregroundStyle(.secondary).font(.caption)
+    }.padding() } }
+
+    func choose(_ n: Int) { switch n {
+        case 1: note = T("Přihlášení předplatným (Claude account) je povolené jen v Claude Code, ne v cizích appkách. Použij volbu 2.", "Subscription login is only allowed in Claude Code, not in third-party apps. Use option 2.")
+        case 2: note = nil; step = 1
+        default: note = T("Bedrock / Foundry / Vertex AI zatím appka nepodporuje. Použij volbu 2.", "Bedrock / Foundry / Vertex AI are not supported by the app yet. Use option 2.") } }
+
+    var consoleStep: some View { ScrollView { VStack(alignment: .leading, spacing: 14) {
+        Text("Anthropic Console account").bold(); Text("API usage billing").foregroundStyle(.secondary)
+        Button { openURL(URL(string: "https://console.anthropic.com/settings/keys")!) } label: { Label("1. Open the API keys page", systemImage: "safari") }
+        SecureField("2. sk-ant-…", text: $key).textFieldStyle(.roundedBorder).textInputAutocapitalization(.never).autocorrectionDisabled()
+        Button { KeyStore.key = key.trimmingCharacters(in: .whitespacesAndNewlines); ChatModel.shared.msgs.append(.init(role: "info", text: T("Přihlášeno přes Anthropic Console.", "Logged in via Anthropic Console."))); loggedIn = true; done(); step = 0 } label: { Label("3. Log in", systemImage: "checkmark.circle") }.disabled(key.count < 20)
+        Button { step = 0 } label: { Text("‹ esc").foregroundStyle(.secondary) }
+        Text(T("Klíč se ukládá jen do Keychainu zařízení a posílá se pouze na api.anthropic.com.", "The key is stored only in this device's Keychain and sent only to api.anthropic.com.")).font(.caption).foregroundStyle(.secondary)
+    }.padding() } }
 }
