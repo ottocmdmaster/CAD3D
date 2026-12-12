@@ -35,7 +35,7 @@ def claude_md(port: int) -> str:
     lang = ("Odpovídej česky, stručně." if i18n.code() == "cs" else
             f"ALWAYS REPLY IN {i18n.english_name().upper()}, concisely (the user does not speak Czech; shape names and notes in {i18n.english_name()} too).")
     c = str(C3D)
-    return f"""# Jsi vestavěný asistent 3D modelovací appky CAD3D (jako Tinkercad). {lang}
+    return f"""# Jsi vestavěný asistent 3D modelovací appky Vertex 3D (jako Tinkercad). {lang}
 Appku ovládáš JEN příkazem (CLI) {c} – JSON jako argument (nebo na stdin, když argument vynecháš):
   {c} '{{"op":"add","kind":"box","name":"deska","position":[0,0,0],"size":[100,60,5],"color":"#8B5A2B"}}'
   {c} list            (vypíše všechny tvary)

@@ -1,5 +1,5 @@
-"""Kouřový test: spustí CAD3D (offscreen), přes soukromý socket/rouru postaví scénu a zkontroluje výsledky.
-Použití: python tests/smoke.py [cesta/k/CAD3D.exe]   (bez argumentu spustí `python -m cad3d` ze zdrojů)"""
+"""Kouřový test: spustí Vertex 3D (offscreen), přes soukromý socket/rouru postaví scénu a zkontroluje výsledky.
+Použití: python tests/smoke.py [cesta/k/Vertex3D.exe]   (bez argumentu spustí `python -m cad3d` ze zdrojů)"""
 import os, subprocess, sys, tempfile, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))

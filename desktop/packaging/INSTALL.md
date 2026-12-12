@@ -1,15 +1,15 @@
-# CAD3D – instalační soubory / install files
+# Vertex 3D – instalační soubory / install files
 
 Tato větev se **generuje automaticky** (GitHub Actions, workflow `build` ve větvi `windows-app`) a obsahuje vždy jediný commit s čerstvě sestavenými balíčky. Zdrojový kód je ve větvích `main` / `ios-app` (macOS), `linux-app`, `windows-app`.
 *This branch is generated automatically by GitHub Actions and holds freshly built packages in a single commit.*
 
 | Soubor | Systém | Poznámka |
 |---|---|---|
-| `CAD3D-setup.exe` | Windows 10/11 | instalátor (bez práv správce); sestaveno a kouřově otestováno na Windows runneru |
-| `CAD3D-windows.zip` | Windows 10/11 | přenosná verze, rozbal a spusť `CAD3D.exe` |
+| `Vertex3D-setup.exe` | Windows 10/11 | instalátor (bez práv správce); sestaveno a kouřově otestováno na Windows runneru |
+| `Vertex3D-windows.zip` | Windows 10/11 | přenosná verze, rozbal a spusť `Vertex3D.exe` |
 | `cad3d_1.0_all.deb` | Debian / Ubuntu | `sudo apt install ./cad3d_1.0_all.deb` (stáhne závislosti z internetu) |
-| `CAD3D-linux.tar.gz` | Linux | zdroje + instalátor bez sudo: `./install-linux.sh` |
-| `CAD3D-macOS.zip` | macOS 13+ (Apple Silicon) | podepsáno jen ad-hoc |
+| `Vertex3D-linux.tar.gz` | Linux | zdroje + instalátor bez sudo: `./install-linux.sh` |
+| `Vertex3D-macOS.zip` | macOS 13+ (Apple Silicon) | podepsáno jen ad-hoc |
 
 Soubory jsou nepodepsané: Windows SmartScreen zobrazí varování (*Další informace → Přesto spustit*), na macOS otevři přes pravé tlačítko → *Otevřít*.
 
@@ -17,7 +17,7 @@ Panel s Claude vyžaduje nainstalovaný a přihlášený [Claude Code](https://c
 
 ## Linux bez .deb
 ```sh
-tar xzf CAD3D-linux.tar.gz && cd CAD3D-linux
+tar xzf Vertex3D-linux.tar.gz && cd Vertex3D-linux
 ./install-linux.sh     # příkaz `cad3d` + položka v menu;  nebo jen ./run.sh bez instalace
 ```
 
@@ -44,7 +44,7 @@ Skutečný apt repozitář (`apt install cad3d` bez stahování souboru) zatím 
 export HOMEBREW_GITHUB_API_TOKEN=$(gh auth token)   # token pro stažení ze soukromého repa
 brew tap ottocmdmaster/cad3d git@github.com:ottocmdmaster/CAD3D.git
 brew trust ottocmdmaster/cad3d                       # Homebrew 7 vyžaduje důvěru k cizímu tapu
-brew install --cask ottocmdmaster/cad3d/cad3d        # nainstaluje CAD3D.app do Aplikací
+brew install --cask ottocmdmaster/cad3d/cad3d        # nainstaluje Vertex3D.app do Aplikací
 ```
 
 Potřebuješ SSH klíč s přístupem k repu (tap se klonuje přes `git@github.com`; klon má ~110 MB, protože repo obsahuje i větev s instalátory). Token je potřeba jen při instalaci. Aktualizace: `brew reinstall --cask cad3d` (token musí být nastavený). Odinstalace: `brew uninstall --cask cad3d` (s `--zap` smaže i `~/.cad3d`). Postup jsem vyzkoušel (tap, trust, instalace, odinstalace).
@@ -73,7 +73,7 @@ There is no real apt repository yet (`apt install cad3d` without downloading a f
 export HOMEBREW_GITHUB_API_TOKEN=$(gh auth token)   # token for downloading from the private repo
 brew tap ottocmdmaster/cad3d git@github.com:ottocmdmaster/CAD3D.git
 brew trust ottocmdmaster/cad3d                       # Homebrew 7 asks you to trust third-party taps
-brew install --cask ottocmdmaster/cad3d/cad3d        # installs CAD3D.app into Applications
+brew install --cask ottocmdmaster/cad3d/cad3d        # installs Vertex3D.app into Applications
 ```
 
 You need an SSH key with access to the repo (the tap is cloned over `git@github.com`; the clone is ~110 MB because the repo also holds the installers branch). The token is only needed at install time. To update: `brew reinstall --cask cad3d` (with the token set). To remove: `brew uninstall --cask cad3d` (add `--zap` to also delete `~/.cad3d`). I tested this procedure (tap, trust, install, uninstall).

@@ -1,4 +1,4 @@
-"""Hlavní okno CAD3D (Qt): paleta, viewport, inspektor, panel Claude, knihovna STL, jazyky, autosave."""
+"""Hlavní okno Vertex 3D (Qt): paleta, viewport, inspektor, panel Claude, knihovna STL, jazyky, autosave."""
 import sys, json, os
 from pathlib import Path
 import numpy as np
@@ -116,7 +116,7 @@ class ChatPanel(QWidget):
 
 class MainWindow(QMainWindow):
     def __init__(self):
-        super().__init__(); self.setWindowTitle("CAD3D"); self.resize(1500, 900)
+        super().__init__(); self.setWindowTitle("Vertex 3D"); self.resize(1500, 900)
         self.doc = Document(); self.port = 0; self.chat = ChatModel(); self._load_autosave()
         self.timer = QTimer(self); self.timer.setSingleShot(True); self.timer.setInterval(1000); self.timer.timeout.connect(self.autosave)
         self.doc.listeners.append(self.timer.start); self.chat.changed.connect(self.timer.start)
@@ -191,11 +191,11 @@ class MainWindow(QMainWindow):
         if not f: return False
         self.doc.apply(f); self.chat.msgs = f.get("chat") or [ChatModel.info(T("Projekt načten.", "Project loaded."))]; self.chat.session = f.get("claudeSession"); self.chat.changed.emit(); return True
     def save_dialog(self):
-        p, _ = QFileDialog.getSaveFileName(self, "CAD3D", "projekt.cad3D", "CAD3D (*.cad3D)")
+        p, _ = QFileDialog.getSaveFileName(self, "Vertex 3D", "projekt.cad3D", "Vertex 3D (*.cad3D)")
         if p: self.save_project(p if p.lower().endswith(".cad3d") else p + ".cad3D")
     def open_dialog(self):
-        p, _ = QFileDialog.getOpenFileName(self, "CAD3D", "", "CAD3D (*.cad3D *.json)")
-        if p and not self.load_project(p): QMessageBox.warning(self, "CAD3D", T("Soubor nelze načíst", "Cannot open file"))
+        p, _ = QFileDialog.getOpenFileName(self, "Vertex 3D", "", "Vertex 3D (*.cad3D *.json)")
+        if p and not self.load_project(p): QMessageBox.warning(self, "Vertex 3D", T("Soubor nelze načíst", "Cannot open file"))
     def autosave(self):
         try: self.save_project(AUTOSAVE)
         except Exception as e: print("autosave:", e)
@@ -215,7 +215,7 @@ def first_run_language(parent=None):
     i18n.set_code(i18n.NAMES[names.index(item)][0] if ok else i18n.system_default())
 
 def main():
-    app = QApplication(sys.argv); app.setApplicationName("CAD3D")
+    app = QApplication(sys.argv); app.setApplicationName("Vertex 3D")
     icon = Path(__file__).parent / "assets" / "icon.png"
     if icon.exists(): app.setWindowIcon(QIcon(str(icon)))
     first_run_language()
