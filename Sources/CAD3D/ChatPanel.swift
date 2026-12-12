@@ -14,9 +14,9 @@ import SwiftUI
         try? FileManager.default.createDirectory(atPath: (Self.bin as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
         let script = """
         #!/bin/sh
-        # c3d – příkazový řádek pro appku CAD3D (soukromý Unix socket, žádná síť, žádný HTTP).  c3d '<json>'   c3d list   c3d shot [soubor.png] [preset]
+        # c3d – příkazový řádek pro appku Vertex 3D (soukromý Unix socket, žádná síť, žádný HTTP).  c3d '<json>'   c3d list   c3d shot [soubor.png] [preset]
         S="$HOME/.cad3d/cad3d.sock"
-        [ -S "$S" ] || { echo '{"error":"CAD3D neběží"}'; exit 1; }
+        [ -S "$S" ] || { echo '{"error":"Vertex 3D neběží"}'; exit 1; }
         call() { printf '%s\n' "$1" | /usr/bin/nc -U -w 300 "$S"; }
         case "$1" in
           list) call '{"op":"list"}' ;;
@@ -28,7 +28,7 @@ import SwiftUI
         try? script.write(toFile: Self.bin, atomically: true, encoding: .utf8)
         try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: Self.bin)
         let md = """
-        # Jsi vestavěný asistent 3D modelovací appky CAD3D (jako Tinkercad). \(Lang.code == "cs" ? "Odpovídej česky, stručně." : "ALWAYS REPLY IN \(Lang.englishName.uppercased()), concisely (the user does not speak Czech; shape names and notes in \(Lang.englishName) too).")
+        # Jsi vestavěný asistent 3D modelovací appky Vertex 3D (jako Tinkercad). \(Lang.code == "cs" ? "Odpovídej česky, stručně." : "ALWAYS REPLY IN \(Lang.englishName.uppercased()), concisely (the user does not speak Czech; shape names and notes in \(Lang.englishName) too).")
         Appku ovládáš JEN příkazem (CLI) \(Self.bin) – JSON jako argument:
           \(Self.bin) '{"op":"add","kind":"box","name":"deska","position":[0,0,0],"size":[100,60,5],"color":"#8B5A2B"}'
           \(Self.bin) list            (vypíše všechny tvary)
