@@ -6,3 +6,8 @@ dist/
 linux/venv/
 __pycache__/
 *.pyc
+ios/Info-mac.plist
+ios/CAD3D-mac.entitlements
+ios/CAD3D.entitlements
+ios/CAD3D.xcodeproj/
+ios/Info.plist
