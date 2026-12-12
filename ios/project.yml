@@ -24,6 +24,7 @@ targets:
       - path: ../Sources/CAD3D/Panels.swift
       - path: ../Sources/CAD3D/Lang.swift
       - path: ../Sources/CAD3D/Strings.swift
+      - path: ../Sources/CAD3D/CloudSync.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: cz.otto.cad3d.mobile
@@ -34,6 +35,11 @@ targets:
     info:
       path: Info.plist
       properties:
+        NSUbiquitousContainers:
+          iCloud.cz.otto.cad3d:
+            NSUbiquitousContainerName: CAD3D
+            NSUbiquitousContainerIsDocumentScopePublic: true
+            NSUbiquitousContainerSupportedFolderLevels: Any
         CFBundleDisplayName: CAD3D
         UILaunchScreen: {}
         UIFileSharingEnabled: true

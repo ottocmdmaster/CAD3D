@@ -1,0 +1,11 @@
+# Varianta s iCloudem: xcodegen generate --spec project-icloud.yml
+# Vyžaduje jednorázově zaregistrovat kontejner iCloud.cz.otto.cad3d (viz README, sekce Mobilní appka).
+include:
+  - project.yml
+targets:
+  CAD3D:
+    entitlements:
+      path: CAD3D.entitlements
+      properties:
+        com.apple.developer.icloud-container-identifiers: [iCloud.cz.otto.cad3d]
+        com.apple.developer.icloud-services: [CloudDocuments]

@@ -11,6 +11,11 @@ import simd
     private var cache: [String: UIImage] = [:]
     private lazy var renderer = SCNRenderer(device: MTLCreateSystemDefaultDevice(), options: nil)
 
+    @Published var cloudStatus = ""
+    /// synchronizace s iCloud Drive na pozadí, pak načtení seznamu
+    func sync() { guard CloudSync.enabled else { cloudStatus = ""; reload(); return }; let dir = Self.dir
+        Task.detached { let n = CloudSync.sync(local: dir); await MainActor.run { self.cloudStatus = n == nil ? T("iCloud není dostupný (přihlas se v Nastavení iPhonu)", "iCloud unavailable (sign in in iOS Settings)") : T("iCloud: synchronizováno", "iCloud: synced"); self.reload() } } }
+
     func reload() {
         let fs = ((try? FileManager.default.contentsOfDirectory(at: Self.dir, includingPropertiesForKeys: nil)) ?? []).sorted { $0.lastPathComponent < $1.lastPathComponent }
         stls = fs.filter { $0.pathExtension.lowercased() == "stl" }.map { Item(id: $0.lastPathComponent, url: $0, thumb: thumb($0)) }
@@ -18,10 +23,10 @@ import simd
 
     func uniqueURL(_ name: String, ext: String) -> URL { var u = Self.dir.appendingPathComponent(name + "." + ext); var i = 2
         while FileManager.default.fileExists(atPath: u.path) { u = Self.dir.appendingPathComponent("\(name) \(i)." + ext); i += 1 }; return u }
-    func saveProject(named n: String) { try? Project.save(to: uniqueURL(n.isEmpty ? "projekt" : n, ext: "cad3D")); reload() }
-    func saveSTL(named n: String) { try? Geometry.stl(Geometry.evaluate(Document.shared.shapes, showHoles: false)).write(to: uniqueURL(n.isEmpty ? "model" : n, ext: "stl")); reload() }
+    func saveProject(named n: String) { try? Project.save(to: uniqueURL(n.isEmpty ? "projekt" : n, ext: "cad3D")); sync() }
+    func saveSTL(named n: String) { try? Geometry.stl(Geometry.evaluate(Document.shared.shapes, showHoles: false)).write(to: uniqueURL(n.isEmpty ? "model" : n, ext: "stl")); sync() }
     func addExternal(_ u: URL) { let ok = u.startAccessingSecurityScopedResource(); defer { if ok { u.stopAccessingSecurityScopedResource() } }
-        try? FileManager.default.copyItem(at: u, to: uniqueURL(u.deletingPathExtension().lastPathComponent, ext: u.pathExtension)); reload() }
+        try? FileManager.default.copyItem(at: u, to: uniqueURL(u.deletingPathExtension().lastPathComponent, ext: u.pathExtension)); sync() }
     func delete(_ it: Item) { try? FileManager.default.removeItem(at: it.url); reload() }
     func insert(_ it: Item) { guard let d = try? Data(contentsOf: it.url), let m = Geometry.importSTL(d) else { return }
         var s = Shape(name: it.url.deletingPathExtension().lastPathComponent, kind: .box); s.mesh = m; Document.shared.add(s); ViewportController.shared.setCamera(preset: "iso") }
@@ -56,6 +61,7 @@ struct LibrarySheet: View {
             Button { asking = "project" } label: { Label(T("Uložit projekt .cad3D", "Save project .cad3D"), systemImage: "externaldrive") }
             Button { asking = "stl" } label: { Label(T("Uložit model jako STL", "Save model as STL"), systemImage: "cube") }
             Button(action: addFile) { Label(T("Přidat soubor ze Souborů…", "Add a file from Files…"), systemImage: "plus") } }
+        if CloudSync.enabled, !store.cloudStatus.isEmpty { Section { Label(store.cloudStatus, systemImage: "icloud").font(.caption) } }
         Section(T("Modely STL", "STL models")) {
             if store.stls.isEmpty { Text(T("Zatím žádné. Přidej STL, nebo ho zkopíruj v appce Soubory do CAD3D.", "None yet. Add an STL, or copy one into CAD3D in the Files app.")).font(.caption).foregroundStyle(.secondary) }
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8)], spacing: 8) { ForEach(store.stls) { it in
@@ -67,7 +73,7 @@ struct LibrarySheet: View {
             ForEach(store.projects) { it in Button { if store.open(it) { close() } } label: { Label(it.url.deletingPathExtension().lastPathComponent, systemImage: "doc") } }
                 .onDelete { for i in $0 { store.delete(store.projects[i]) } } }
     }
-    .onAppear { store.reload() }
+    .onAppear { store.reload(); store.sync() }
     .alert(T("Název", "Name"), isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } })) {
         TextField(T("Název", "Name"), text: $name); Button("OK") { if asking == "stl" { store.saveSTL(named: name) } else { store.saveProject(named: name) }; name = "" }; Button(T("Zrušit", "Cancel"), role: .cancel) { name = "" } } }
 }

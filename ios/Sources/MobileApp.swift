@@ -59,6 +59,7 @@ struct RootView: View {
         .fileExporter(isPresented: $showExporter, document: BlobDoc(data: exportData), contentType: exportJob == .project ? cad3dType : stlType, defaultFilename: exportJob == .project ? "projekt" : "model") { _ in }
         .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) { Button("OK") {} }
         .onAppear {
+            LocalStore.shared.sync()
 #if DEBUG
             if CommandLine.arguments.contains("-demo") { _ = CommandExecutor.run(["ops": [["op": "add", "kind": "box", "size": [60, 40, 10], "color": "#8B5A2B"], ["op": "add", "kind": "cylinder", "position": [0, 0, -1], "size": [16, 16, 14], "hole": true], ["op": "add", "kind": "sphere", "position": [20, 0, 10], "size": [20, 20, 20], "color": "#3B82F6"]]]); if let id = Document.shared.shapes.last?.id { Document.shared.selection = [id] } }
             if CommandLine.arguments.contains("-library") { sheet = .library }
@@ -144,6 +145,7 @@ struct ChatPanel: View {
 }
 
 struct SettingsView: View {
+    @State private var icloud = CloudSync.enabled
     @State private var key = KeyStore.key ?? ""; @AppStorage("model") var model = ChatModel.models[0].0
     var body: some View { Form {
         Section("Claude") {
@@ -151,6 +153,8 @@ struct SettingsView: View {
             Picker(T("Model", "Model"), selection: $model) { ForEach(ChatModel.models, id: \.0) { Text($0.1).tag($0.0) } }
             Text(T("Klíč se ukládá jen do Keychainu tohoto zařízení a posílá se pouze na api.anthropic.com.", "The key is stored only in this device's Keychain and sent only to api.anthropic.com.")).font(.caption).foregroundStyle(.secondary)
         }
+        Section("iCloud") { Toggle(T("Přenos modelů přes iCloud Drive", "Transfer models via iCloud Drive"), isOn: $icloud).onChange(of: icloud) { _, v in CloudSync.enabled = v; if v { LocalStore.shared.sync() } }
+            Text(T("Modely zůstávají ve složce cad3D v zařízení; iCloud je jen kopíruje do iCloud Drive → CAD3D, odkud se objeví na Macu v ~/Documents/cad3D.", "Models stay in the cad3D folder on the device; iCloud only copies them to iCloud Drive → CAD3D, from where they appear on the Mac in ~/Documents/cad3D.")).font(.caption).foregroundStyle(.secondary) }
         Section { LanguagePicker() }
     } }
 }
