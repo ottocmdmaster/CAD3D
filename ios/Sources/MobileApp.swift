@@ -1,7 +1,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-@main struct CAD3DMobileApp: App {
+@main struct Vertex 3DMobileApp: App {
     @AppStorage("lang") var lang = Lang.defaultCode
     var body: some Scene { WindowGroup { RootView().id(lang) } }
 }
@@ -158,7 +158,7 @@ struct SettingsView: View {
             Picker(T("Model", "Model"), selection: $model) { ForEach(ChatModel.models, id: \.0) { Text($0.1).tag($0.0) } }
         }
         Section("iCloud") { Toggle(T("Přenos modelů přes iCloud Drive", "Transfer models via iCloud Drive"), isOn: $icloud).onChange(of: icloud) { _, v in CloudSync.enabled = v; if v { LocalStore.shared.sync() } }
-            Text(T("Modely zůstávají ve složce cad3D v zařízení; iCloud je jen kopíruje do iCloud Drive → CAD3D, odkud se objeví na Macu v ~/Documents/cad3D.", "Models stay in the cad3D folder on the device; iCloud only copies them to iCloud Drive → CAD3D, from where they appear on the Mac in ~/Documents/cad3D.")).font(.caption).foregroundStyle(.secondary) }
+            Text(T("Modely zůstávají ve složce cad3D v zařízení; iCloud je jen kopíruje do iCloud Drive → Vertex 3D, odkud se objeví na Macu v ~/Documents/cad3D.", "Models stay in the cad3D folder on the device; iCloud only copies them to iCloud Drive → Vertex 3D, from where they appear on the Mac in ~/Documents/cad3D.")).font(.caption).foregroundStyle(.secondary) }
         Section { LanguagePicker() }
     } }
 }

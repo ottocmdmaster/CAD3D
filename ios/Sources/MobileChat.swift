@@ -24,7 +24,7 @@ enum KeyStore {
         return m.isEmpty ? [Msg(role: "info", text: T("Napiš, co mám postavit. Např. „udělej stůl se čtyřmi nohami“.", "Tell me what to build, e.g. \"make a table with four legs\"."))] : m }
 
     var system: String { """
-    You are the built-in assistant of the 3D modelling app CAD3D (like Tinkercad). \(Lang.code == "cs" ? "Odpovídej česky, stručně." : "ALWAYS REPLY IN \(Lang.englishName.uppercased()), concisely.")
+    You are the built-in assistant of the 3D modelling app Vertex 3D (like Tinkercad). \(Lang.code == "cs" ? "Odpovídej česky, stručně." : "ALWAYS REPLY IN \(Lang.englishName.uppercased()), concisely.")
     You control the app ONLY with the tool `cad3d` (argument ops = list of JSON operations) and look at the result with the tool `screenshot`.
     Coordinates: mm, Z axis up, position = centre of the base (x,y) and the bottom (z). size = [X,Y,Z] (width, depth, height). rotation in degrees [x,y,z].
     Shapes (kind): box sphere cylinder cone torus pyramid wedge text (field "text"; size.y = letter height, size.z = thickness, position = centre of base). Hole: "hole":true (cuts out of overlapping solids).
@@ -35,7 +35,7 @@ enum KeyStore {
     """ }
 
     private let tools: [[String: Any]] = [
-        ["name": "cad3d", "description": "Run CAD3D operations. Returns JSON results (ids of created shapes etc.).",
+        ["name": "cad3d", "description": "Run Vertex 3D operations. Returns JSON results (ids of created shapes etc.).",
          "input_schema": ["type": "object", "properties": ["ops": ["type": "array", "items": ["type": "object"], "description": "list of operations, e.g. [{\"op\":\"add\",\"kind\":\"box\",\"size\":[40,40,10]}]"]], "required": ["ops"]]],
         ["name": "screenshot", "description": "Frame the whole model from a preset camera and return an image of the 3D view.",
          "input_schema": ["type": "object", "properties": ["preset": ["type": "string", "enum": ["iso", "front", "right", "left", "back", "top"]]]]]]

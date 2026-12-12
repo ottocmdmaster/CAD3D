@@ -2,7 +2,7 @@ import SwiftUI
 import SceneKit
 import simd
 
-/// Lokální úložiště appky: složka Documents/cad3D v iPhonu (vidět v appce Soubory → CAD3D). Modely STL s náhledy a projekty .cad3D.
+/// Lokální úložiště appky: složka Documents/cad3D v iPhonu (vidět v appce Soubory → Vertex 3D). Modely STL s náhledy a projekty .cad3D.
 @MainActor final class LocalStore: ObservableObject {
     static let shared = LocalStore()
     struct Item: Identifiable { let id: String; let url: URL; var thumb: UIImage? }
@@ -63,7 +63,7 @@ struct LibrarySheet: View {
             Button(action: addFile) { Label(T("Přidat soubor ze Souborů…", "Add a file from Files…"), systemImage: "plus") } }
         if CloudSync.enabled, !store.cloudStatus.isEmpty { Section { Label(store.cloudStatus, systemImage: "icloud").font(.caption) } }
         Section(T("Modely STL", "STL models")) {
-            if store.stls.isEmpty { Text(T("Zatím žádné. Přidej STL, nebo ho zkopíruj v appce Soubory do CAD3D.", "None yet. Add an STL, or copy one into CAD3D in the Files app.")).font(.caption).foregroundStyle(.secondary) }
+            if store.stls.isEmpty { Text(T("Zatím žádné. Přidej STL, nebo ho zkopíruj v appce Soubory do Vertex 3D.", "None yet. Add an STL, or copy one into Vertex 3D in the Files app.")).font(.caption).foregroundStyle(.secondary) }
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8)], spacing: 8) { ForEach(store.stls) { it in
                 Button { store.insert(it); close() } label: { VStack(spacing: 2) {
                     Group { if let t = it.thumb { Image(uiImage: t).resizable().scaledToFit() } else { Image(systemName: "cube").font(.largeTitle).foregroundStyle(.secondary) } }.frame(width: 90, height: 90).cornerRadius(6)

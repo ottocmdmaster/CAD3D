@@ -4,7 +4,7 @@ import UniformTypeIdentifiers
 @main struct CAD3DApp: App {
     @AppStorage("lang") var lang = Lang.defaultCode
     init() { APIServer.shared.start(); NSApplication.shared.setActivationPolicy(.regular); NSApplication.shared.applicationIconImage = AppLogo.image; NSApplication.shared.activate(ignoringOtherApps: true) }
-    var body: some Scene { WindowGroup("CAD3D") { ContentView() }.defaultSize(width: 1500, height: 900)
+    var body: some Scene { WindowGroup("Vertex 3D") { ContentView() }.defaultSize(width: 1500, height: 900)
         .commands { CommandMenu(T("Jazyk", "Language")) { ForEach(Strings.names, id: \.code) { l in Button { lang = l.code } label: { if lang == l.code { Label(l.native, systemImage: "checkmark") } else { Text(l.native) } } } }
             CommandGroup(replacing: .saveItem) { Button(T("Otevřít projekt…", "Open project…")) { Project.openDialog() }.keyboardShortcut("o"); Button(T("Uložit projekt…", "Save project…")) { Project.saveDialog() }.keyboardShortcut("s") }
             CommandGroup(replacing: .undoRedo) { Button(T("Zpět", "Undo")) { Document.shared.undo() }.keyboardShortcut("z"); Button(T("Znovu", "Redo")) { Document.shared.redo() }.keyboardShortcut("z", modifiers: [.command, .shift]) } } }
@@ -30,7 +30,7 @@ struct ContentView: View {
 
 struct Palette: View { @ObservedObject var doc: Document; @AppStorage("lang") var lang = Lang.defaultCode
     var body: some View { ScrollView { VStack(alignment: .leading, spacing: 6) {
-        HStack(spacing: 6) { Image(nsImage: AppLogo.image).resizable().frame(width: 30, height: 30); Text("CAD3D").font(.headline) }.padding(.bottom, 4)
+        HStack(spacing: 6) { Image(nsImage: AppLogo.image).resizable().frame(width: 30, height: 30); Text("Vertex 3D").font(.headline) }.padding(.bottom, 4)
         Text(T("Tvary", "Shapes")).font(.headline)
         ForEach(ShapeKind.allCases.filter { $0 != .text }, id: \.self) { k in
             Button { doc.add(Shape(name: k.rawValue, kind: k, size: k == .sphere ? Vec3(20,20,20) : Vec3(20,20,20))) } label: { Label(k.rawValue.capitalized, systemImage: icon(k)).frame(maxWidth: .infinity, alignment: .leading) }.buttonStyle(.bordered) }

@@ -10,7 +10,7 @@ final class APIServer { static let shared = APIServer(); private var listener: N
         try? fm.setAttributes([.posixPermissions: 0o700], ofItemAtPath: Self.dir)
         try? fm.removeItem(atPath: Self.socketPath)
         let params = NWParameters.tcp; params.requiredLocalEndpoint = NWEndpoint.unix(path: Self.socketPath)
-        guard let l = try? NWListener(using: params) else { print("CAD3D: nelze otevřít socket"); return }
+        guard let l = try? NWListener(using: params) else { print("Vertex 3D: nelze otevřít socket"); return }
         listener = l
         l.stateUpdateHandler = { st in if case .ready = st { chmod(APIServer.socketPath, 0o600) } }
         l.newConnectionHandler = { [weak self] c in c.start(queue: .global()); self?.read(c, Data()) }; l.start(queue: .global()) }
