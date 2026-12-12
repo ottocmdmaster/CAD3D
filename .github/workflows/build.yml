@@ -63,7 +63,7 @@ jobs:
         run: |
           mkdir -p Vertex3D.app/Contents/MacOS out
           mkdir -p Vertex3D.app/Contents/Resources && cp assets/icon.icns Vertex3D.app/Contents/Resources/AppIcon.icns
-          cp .build/release/CAD3D CAD3D.app/Contents/MacOS/
+          cp .build/release/CAD3D Vertex3D.app/Contents/MacOS/
           cat > Vertex3D.app/Contents/Info.plist <<'EOT'
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
