@@ -1,6 +1,8 @@
 import SwiftUI
 import Security
-import UIKit
+import ImageIO
+import UniformTypeIdentifiers
+#if APPSTORE || os(iOS)
 
 /// API klíč jen v Keychainu zařízení; posílá se výhradně na api.anthropic.com.
 enum KeyStore {
@@ -79,8 +81,9 @@ enum KeyStore {
 
     /// snímek 3D pohledu zmenšený na max. 900 px (šetří tokeny)
     private static func shrunkPNG() -> Data? {
-        guard let d = ViewportController.shared.snapshotPNG(width: 0, height: 0), let img = UIImage(data: d) else { return nil }
-        let k = min(1, 900 / max(img.size.width, img.size.height)); let sz = CGSize(width: img.size.width * k, height: img.size.height * k)
-        let f = UIGraphicsImageRendererFormat(); f.scale = 1
-        return UIGraphicsImageRenderer(size: sz, format: f).image { _ in img.draw(in: CGRect(origin: .zero, size: sz)) }.pngData() }
+        guard let d = ViewportController.shared.snapshotPNG(width: 0, height: 0), let src = CGImageSourceCreateWithData(d as CFData, nil),
+              let img = CGImageSourceCreateThumbnailAtIndex(src, 0, [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: 900, kCGImageSourceCreateThumbnailWithTransform: true] as CFDictionary) else { return nil }
+        let out = NSMutableData(); guard let dst = CGImageDestinationCreateWithData(out, UTType.png.identifier as CFString, 1, nil) else { return nil }
+        CGImageDestinationAddImage(dst, img, nil); return CGImageDestinationFinalize(dst) ? out as Data : nil }
 }
+#endif

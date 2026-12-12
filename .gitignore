@@ -9,3 +9,5 @@ __pycache__/
 ios/CAD3D.xcodeproj/
 ios/Info.plist
 ios/CAD3D.entitlements
+ios/Info-mac.plist
+ios/CAD3D-mac.entitlements

@@ -1,3 +1,4 @@
+#if !APPSTORE
 import SwiftUI
 
 @MainActor final class ChatModel: ObservableObject {
@@ -88,3 +89,4 @@ struct ChatPanel: View {
         case "claude": Text(x.text).textSelection(.enabled).padding(8).background(Color.gray.opacity(0.15)).cornerRadius(8)
         default: Text(x.text).font(.caption).foregroundStyle(.secondary) } }
 }
+#endif

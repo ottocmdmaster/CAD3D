@@ -3,7 +3,11 @@ import UniformTypeIdentifiers
 
 @main struct CAD3DApp: App {
     @AppStorage("lang") var lang = Lang.defaultCode
-    init() { APIServer.shared.start(); NSApplication.shared.setActivationPolicy(.regular); NSApplication.shared.applicationIconImage = AppLogo.image; NSApplication.shared.activate(ignoringOtherApps: true) }
+    init() {
+#if !APPSTORE
+        APIServer.shared.start()
+#endif
+        NSApplication.shared.setActivationPolicy(.regular); NSApplication.shared.applicationIconImage = AppLogo.image; NSApplication.shared.activate(ignoringOtherApps: true) }
     var body: some Scene { WindowGroup("Vertex 3D") { ContentView() }.defaultSize(width: 1500, height: 900)
         .commands { CommandMenu(T("Jazyk", "Language")) { ForEach(Strings.names, id: \.code) { l in Button { lang = l.code } label: { if lang == l.code { Label(l.native, systemImage: "checkmark") } else { Text(l.native) } } } }
             CommandGroup(replacing: .saveItem) { Button(T("Otevřít projekt…", "Open project…")) { Project.openDialog() }.keyboardShortcut("o"); Button(T("Uložit projekt…", "Save project…")) { Project.saveDialog() }.keyboardShortcut("s") }

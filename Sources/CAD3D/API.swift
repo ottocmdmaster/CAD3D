@@ -1,3 +1,4 @@
+#if !APPSTORE
 import Foundation
 import Network
 
@@ -27,3 +28,4 @@ final class APIServer { static let shared = APIServer(); private var listener: N
             var data = (try? JSONSerialization.data(withJSONObject: out)) ?? Data("{}".utf8); data.append(10)
             c.send(content: data, completion: .contentProcessed { _ in c.cancel() }) } }
 }
+#endif

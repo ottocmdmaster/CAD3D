@@ -25,6 +25,8 @@ targets:
       - path: ../Sources/CAD3D/Lang.swift
       - path: ../Sources/CAD3D/Strings.swift
       - path: ../Sources/CAD3D/CloudSync.swift
+      - path: ../Sources/CAD3D/APIChat.swift
+      - path: ../Sources/CAD3D/APIChatUI.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: cz.otto.cad3d.mobile
@@ -52,3 +54,45 @@ targets:
             UTTypeDescription: CAD3D projekt
             UTTypeConformsTo: [public.json]
             UTTypeTagSpecification: { public.filename-extension: [cad3D] }
+  CAD3D-mac:
+    type: application
+    platform: macOS
+    deploymentTarget: "14.0"
+    sources:
+      - path: Assets-mac.xcassets
+      - path: ../Sources/CAD3D/App.swift
+      - path: ../Sources/CAD3D/AppLogo.swift
+      - path: ../Sources/CAD3D/Library.swift
+      - path: ../Sources/CAD3D/Model.swift
+      - path: ../Sources/CAD3D/Geometry.swift
+      - path: ../Sources/CAD3D/Project.swift
+      - path: ../Sources/CAD3D/Commands.swift
+      - path: ../Sources/CAD3D/Viewport.swift
+      - path: ../Sources/CAD3D/Panels.swift
+      - path: ../Sources/CAD3D/Lang.swift
+      - path: ../Sources/CAD3D/Strings.swift
+      - path: ../Sources/CAD3D/CloudSync.swift
+      - path: ../Sources/CAD3D/APIChat.swift
+      - path: ../Sources/CAD3D/APIChatUI.swift
+    entitlements:
+      path: CAD3D-mac.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        com.apple.security.files.user-selected.read-write: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cz.otto.cad3d.mobile
+        PRODUCT_NAME: Vertex 3D
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) APPSTORE"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_STYLE: Automatic
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.graphics-design
+    info:
+      path: Info-mac.plist
+      properties:
+        CFBundleDisplayName: Vertex 3D
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.graphics-design
+        NSHighResolutionCapable: true
