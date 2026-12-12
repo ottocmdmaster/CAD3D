@@ -1,4 +1,4 @@
-"""Jádro CAD3D: model scény, geometrie (manifold3d), formát projektu .cad3D (JSON kompatibilní s macOS verzí), příkazy API."""
+"""Jádro Vertex 3D: model scény, geometrie (manifold3d), formát projektu .cad3D (JSON kompatibilní s macOS verzí), příkazy API."""
 from __future__ import annotations
 import copy, json, math, os, struct, uuid, hashlib
 from pathlib import Path

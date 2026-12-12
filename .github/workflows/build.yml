@@ -12,25 +12,25 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - name: Sestavení CAD3D.exe (PyInstaller)
+      - name: Sestavení Vertex3D.exe (PyInstaller)
         working-directory: desktop
         shell: cmd
         run: |
           pip install -r requirements.txt pyinstaller
-          pyinstaller --noconfirm --windowed --name CAD3D --icon ..\assets\icon.ico --collect-all manifold3d --add-data "cad3d\strings.json;cad3d" --add-data "cad3d\assets;cad3d\assets" run_cad3d.py
+          pyinstaller --noconfirm --windowed --name Vertex3D --icon ..\assets\icon.ico --collect-all manifold3d --add-data "cad3d\strings.json;cad3d" --add-data "cad3d\assets;cad3d\assets" run_cad3d.py
       - name: Kouřový test ze zdrojů
         working-directory: desktop
         run: python tests/smoke.py
-      - name: Kouřový test zabaleného CAD3D.exe
+      - name: Kouřový test zabaleného Vertex3D.exe
         working-directory: desktop
-        run: python tests/smoke.py dist/CAD3D/CAD3D.exe
+        run: python tests/smoke.py dist/Vertex3D/Vertex3D.exe
       - name: Instalátor (Inno Setup) a přenosné zip
         working-directory: desktop
         shell: pwsh
         run: |
           choco install innosetup -y --no-progress
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" packaging\cad3d.iss
-          Compress-Archive -Path dist\CAD3D -DestinationPath dist-installer\CAD3D-windows.zip
+          Compress-Archive -Path dist\Vertex3D -DestinationPath dist-installer\Vertex3D-windows.zip
       - uses: actions/upload-artifact@v4
         with: { name: windows, path: "desktop/dist-installer/*" }
   linux:
@@ -50,7 +50,7 @@ jobs:
         run: |
           mkdir out
           (cd desktop && ./packaging/build-deb.sh && cp build/cad3d_1.0_all.deb ../out/)
-          tar czf out/CAD3D-linux.tar.gz --exclude=.venv --exclude=__pycache__ --exclude=build --transform 's#^desktop#CAD3D-linux#' desktop
+          tar czf out/Vertex3D-linux.tar.gz --exclude=.venv --exclude=__pycache__ --exclude=build --transform 's#^desktop#Vertex3D-linux#' desktop
       - uses: actions/upload-artifact@v4
         with: { name: linux, path: out/* }
   macos:
@@ -59,22 +59,22 @@ jobs:
       - uses: actions/checkout@v4
       - name: Sestavení (Swift)
         run: swift build -c release
-      - name: Balíček CAD3D.app
+      - name: Balíček Vertex3D.app
         run: |
-          mkdir -p CAD3D.app/Contents/MacOS out
-          mkdir -p CAD3D.app/Contents/Resources && cp assets/icon.icns CAD3D.app/Contents/Resources/AppIcon.icns
+          mkdir -p Vertex3D.app/Contents/MacOS out
+          mkdir -p Vertex3D.app/Contents/Resources && cp assets/icon.icns Vertex3D.app/Contents/Resources/AppIcon.icns
           cp .build/release/CAD3D CAD3D.app/Contents/MacOS/
-          cat > CAD3D.app/Contents/Info.plist <<'EOT'
+          cat > Vertex3D.app/Contents/Info.plist <<'EOT'
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict>
-          <key>CFBundleIconFile</key><string>AppIcon</string><key>CFBundleName</key><string>CAD3D</string><key>CFBundleIdentifier</key><string>cz.otto.cad3d</string>
+          <key>CFBundleIconFile</key><string>AppIcon</string><key>CFBundleName</key><string>Vertex 3D</string><key>CFBundleIdentifier</key><string>cz.otto.cad3d</string>
           <key>CFBundleExecutable</key><string>CAD3D</string><key>CFBundlePackageType</key><string>APPL</string>
           <key>CFBundleVersion</key><string>1</string><key>LSMinimumSystemVersion</key><string>13.0</string>
           <key>NSHighResolutionCapable</key><true/></dict></plist>
           EOT
-          codesign --force --sign - CAD3D.app
-          ditto -c -k --keepParent CAD3D.app out/CAD3D-macOS.zip
+          codesign --force --sign - Vertex3D.app
+          ditto -c -k --keepParent Vertex3D.app out/Vertex3D-macOS.zip
       - uses: actions/upload-artifact@v4
         with: { name: macos, path: out/* }
   publish:

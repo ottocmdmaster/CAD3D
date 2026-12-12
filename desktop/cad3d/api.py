@@ -20,7 +20,7 @@ def start_server(app) -> int:
     srv = QLocalServer(app); srv.setSocketOptions(QLocalServer.UserAccessOption)
     name = pipe_name() if IS_WIN else str(SOCK_PATH)
     QLocalServer.removeServer(name)
-    if not srv.listen(name): print("CAD3D: nelze otevřít", name, srv.errorString()); return 0
+    if not srv.listen(name): print("Vertex 3D: nelze otevřít", name, srv.errorString()); return 0
     if not IS_WIN:
         try: os.chmod(SOCK_PATH, 0o600)
         except Exception: pass
@@ -64,4 +64,4 @@ def cli(argv: list) -> int:
         except Exception as e: print(json.dumps({"error": f"neplatný JSON: {e}"})); return 1
         print(json.dumps(call(obj), ensure_ascii=False)); return 0
     except (FileNotFoundError, ConnectionRefusedError, OSError):
-        print('{"error":"CAD3D neběží"}'); return 1
+        print('{"error":"Vertex 3D neběží"}'); return 1

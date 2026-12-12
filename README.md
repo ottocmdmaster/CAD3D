@@ -1,6 +1,6 @@
-<p align="center"><img src="assets/icon.png" width="128" alt="CAD3D logo"></p>
+<p align="center"><img src="assets/icon.png" width="128" alt="Vertex 3D logo"></p>
 
-# CAD3D
+# Vertex 3D
 
 3D modelář ve stylu Tinkercadu, ve kterém je **Claude přímo v bočním panelu**: napíšeš, co má postavit, a Claude model vyrobí, prohlédne si ho na screenshotu a opraví.
 *A Tinkercad-style 3D modeller with **Claude built into a side panel**: say what to build, Claude builds it, looks at a screenshot and fixes it.*
@@ -14,7 +14,7 @@ Claude běží přes příkazový řádek **`claude` CLI** (tvoje přihlášení
 | macOS (Swift, nativní) | [`ios-app`](https://github.com/ottocmdmaster/CAD3D/tree/ios-app) (kopie `main`) | Swift 5.10, SwiftUI, SceneKit, vlastní BSP CSG | funguje, vyzkoušeno |
 | Linux | [`linux-app`](https://github.com/ottocmdmaster/CAD3D/tree/linux-app) | Python 3.10+, Qt (PySide6), manifold3d | sestaveno a kouřově otestováno na Debianu 13 a v CI (ruční klikání na Linuxu zatím ne) |
 | Windows | [`windows-app`](https://github.com/ottocmdmaster/CAD3D/tree/windows-app) | totéž co Linux (`desktop/`) + PyInstaller, instalátor Inno Setup | sestaveno a kouřově otestováno v CI (na skutečném PC zatím ne) |
-| Instalátory | [`install-files`](https://github.com/ottocmdmaster/CAD3D/tree/install-files) | generuje GitHub Actions | `CAD3D-setup.exe`, `.deb`, macOS `.zip`, … |
+| Instalátory | [`install-files`](https://github.com/ottocmdmaster/CAD3D/tree/install-files) | generuje GitHub Actions | `Vertex3D-setup.exe`, `.deb`, macOS `.zip`, … |
 
 Větev `ios-app` obsahuje appku pro Apple počítače (macOS); jméno větve je historické. Linux a Windows sdílejí jeden kód ve složce `desktop/`.
 
@@ -93,7 +93,7 @@ Skutečný apt repozitář (`apt install cad3d` bez stahování souboru) zatím 
 export HOMEBREW_GITHUB_API_TOKEN=$(gh auth token)   # token pro stažení ze soukromého repa
 brew tap ottocmdmaster/cad3d git@github.com:ottocmdmaster/CAD3D.git
 brew trust ottocmdmaster/cad3d                       # Homebrew 7 vyžaduje důvěru k cizímu tapu
-brew install --cask ottocmdmaster/cad3d/cad3d        # nainstaluje CAD3D.app do Aplikací
+brew install --cask ottocmdmaster/cad3d/cad3d        # nainstaluje Vertex3D.app do Aplikací
 ```
 
 Potřebuješ SSH klíč s přístupem k repu (tap se klonuje přes `git@github.com`; klon má ~110 MB, protože repo obsahuje i větev s instalátory). Token je potřeba jen při instalaci. Aktualizace: `brew reinstall --cask cad3d` (token musí být nastavený). Odinstalace: `brew uninstall --cask cad3d` (s `--zap` smaže i `~/.cad3d`). Postup jsem vyzkoušel (tap, trust, instalace, odinstalace).
@@ -106,7 +106,7 @@ Potřebuješ SSH klíč s přístupem k repu (tap se klonuje přes `git@github.c
 swift build -c release        # binárka v .build/release/CAD3D
 ```
 
-Chceš-li `.app`, zabal binárku do `CAD3D.app/Contents/MacOS/` s `Info.plist` a podepiš ad-hoc: `codesign --force --sign - CAD3D.app`. Při blokaci Gatekeeperem otevři přes pravé tlačítko → Otevřít.
+Chceš-li `.app`, zabal binárku do `Vertex3D.app/Contents/MacOS/` s `Info.plist` a podepiš ad-hoc: `codesign --force --sign - Vertex3D.app`. Při blokaci Gatekeeperem otevři přes pravé tlačítko → Otevřít.
 
 ### Linux (`linux-app`, složka `desktop/`)
 
@@ -124,7 +124,7 @@ Potřebuje Python 3.10+ a `python3-venv`. Viewport je softwarový (QPainter), ta
 ```bat
 cd desktop
 run.bat                       & rem ze zdrojů
-build-windows.bat             & rem samostatný dist\CAD3D\CAD3D.exe (PyInstaller)
+build-windows.bat             & rem samostatný dist\Vertex3D\Vertex3D.exe (PyInstaller)
 ```
 
 ## Struktura
@@ -149,4 +149,4 @@ Casks/              Homebrew cask (tap)
 
 ## English summary
 
-CAD3D is a Tinkercad-style 3D modeller with a Claude side panel. Claude runs through the `claude` CLI (no API key) and drives the app over a private Unix socket / named pipe (no localhost, no network port) with the `c3d` command. Shapes, holes, booleans, colour-preserving groups, 3D text, STL library, undo/redo, `.cad3D` project files, 18 UI languages. macOS: Swift (`swift build -c release`); Linux/Windows: Python + Qt in `desktop/`; installers are built by GitHub Actions into the `install-files` branch.
+Vertex 3D is a Tinkercad-style 3D modeller with a Claude side panel. Claude runs through the `claude` CLI (no API key) and drives the app over a private Unix socket / named pipe (no localhost, no network port) with the `c3d` command. Shapes, holes, booleans, colour-preserving groups, 3D text, STL library, undo/redo, `.cad3D` project files, 18 UI languages. macOS: Swift (`swift build -c release`); Linux/Windows: Python + Qt in `desktop/`; installers are built by GitHub Actions into the `install-files` branch.

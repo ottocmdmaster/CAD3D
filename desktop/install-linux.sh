@@ -15,11 +15,11 @@ cp "$SRC/packaging/cad3d.svg" "$HOME/.local/share/icons/hicolor/scalable/apps/ca
 cat > "$HOME/.local/share/applications/cad3d.desktop" <<EOT
 [Desktop Entry]
 Type=Application
-Name=CAD3D
+Name=Vertex 3D
 Comment=3D modeller with Claude
 Exec=$HOME/.local/bin/cad3d
 Icon=cad3d
 Categories=Graphics;3DGraphics;Engineering;
 Terminal=false
 EOT
-echo "Hotovo. Spusť příkazem 'cad3d' nebo z menu aplikací (CAD3D). Claude panel vyžaduje nainstalované 'claude' CLI."
+echo "Hotovo. Spusť příkazem 'cad3d' nebo z menu aplikací (Vertex 3D). Claude panel vyžaduje nainstalované 'claude' CLI."
