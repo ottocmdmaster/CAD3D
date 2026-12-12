@@ -1,6 +1,6 @@
-<p align="center"><img src="assets/icon.png" width="128" alt="CAD3D logo"></p>
+<p align="center"><img src="assets/icon.png" width="128" alt="Vertex 3D logo"></p>
 
-# CAD3D
+# Vertex 3D
 
 **Česky** · [English](README.en.md)
 
@@ -17,7 +17,7 @@ Claude běží přes příkazový řádek **`claude` CLI** (tvoje přihlášení
 | Linux | [`linux-app`](https://github.com/ottocmdmaster/CAD3D/tree/linux-app) | Python 3.10+, Qt (PySide6), manifold3d | sestaveno a kouřově otestováno na Debianu 13 a v CI (ruční klikání na Linuxu zatím ne) |
 | Windows | [`windows-app`](https://github.com/ottocmdmaster/CAD3D/tree/windows-app) | totéž co Linux (`desktop/`) + PyInstaller, instalátor Inno Setup | sestaveno a kouřově otestováno v CI (na skutečném PC zatím ne) |
 | iPhone + iPad | [`ios-app-mobile`](https://github.com/ottocmdmaster/CAD3D/tree/ios-app-mobile) | Swift, SwiftUI, SceneKit (sdílí model a geometrii s macOS), Xcode projekt z `ios/project.yml` | sestaveno a spuštěno v simulátoru, na skutečném zařízení zatím ne |
-| Instalátory | [`install-files`](https://github.com/ottocmdmaster/CAD3D/tree/install-files) | generuje GitHub Actions | `CAD3D-setup.exe`, `.deb`, macOS `.zip`, … |
+| Instalátory | [`install-files`](https://github.com/ottocmdmaster/CAD3D/tree/install-files) | generuje GitHub Actions | `Vertex3D-setup.exe`, `.deb`, macOS `.zip`, … |
 
 Větev `ios-app` obsahuje appku pro Apple počítače (macOS); jméno větve je historické. Linux a Windows sdílejí jeden kód ve složce `desktop/`.
 
@@ -96,7 +96,7 @@ Skutečný apt repozitář (`apt install cad3d` bez stahování souboru) zatím 
 export HOMEBREW_GITHUB_API_TOKEN=$(gh auth token)   # token pro stažení ze soukromého repa
 brew tap ottocmdmaster/cad3d git@github.com:ottocmdmaster/CAD3D.git
 brew trust ottocmdmaster/cad3d                       # Homebrew 7 vyžaduje důvěru k cizímu tapu
-brew install --cask ottocmdmaster/cad3d/cad3d        # nainstaluje CAD3D.app do Aplikací
+brew install --cask ottocmdmaster/cad3d/cad3d        # nainstaluje Vertex3D.app do Aplikací
 ```
 
 Potřebuješ SSH klíč s přístupem k repu (tap se klonuje přes `git@github.com`; klon má ~110 MB, protože repo obsahuje i větev s instalátory). Token je potřeba jen při instalaci. Aktualizace: `brew reinstall --cask cad3d` (token musí být nastavený). Odinstalace: `brew uninstall --cask cad3d` (s `--zap` smaže i `~/.cad3d`). Postup jsem vyzkoušel (tap, trust, instalace, odinstalace).
@@ -109,7 +109,7 @@ Potřebuješ SSH klíč s přístupem k repu (tap se klonuje přes `git@github.c
 swift build -c release        # binárka v .build/release/CAD3D
 ```
 
-Chceš-li `.app`, zabal binárku do `CAD3D.app/Contents/MacOS/` s `Info.plist` a podepiš ad-hoc: `codesign --force --sign - CAD3D.app`. Při blokaci Gatekeeperem otevři přes pravé tlačítko → Otevřít.
+Chceš-li `.app`, zabal binárku do `Vertex3D.app/Contents/MacOS/` s `Info.plist` a podepiš ad-hoc: `codesign --force --sign - Vertex3D.app`. Při blokaci Gatekeeperem otevři přes pravé tlačítko → Otevřít.
 
 ### Linux (`linux-app`, složka `desktop/`)
 
@@ -127,7 +127,7 @@ Potřebuje Python 3.10+ a `python3-venv`. Viewport je softwarový (QPainter), ta
 ```bat
 cd desktop
 run.bat                       & rem ze zdrojů
-build-windows.bat             & rem samostatný dist\CAD3D\CAD3D.exe (PyInstaller)
+build-windows.bat             & rem samostatný dist\Vertex3D\Vertex3D.exe (PyInstaller)
 ```
 
 ## Mobilní appka (iPhone a iPad)
@@ -136,9 +136,9 @@ Větev [`ios-app-mobile`](https://github.com/ottocmdmaster/CAD3D/tree/ios-app-mo
 
 - **Ovládání dotykem:** jedním prstem otáčíš kameru, dvěma posouváš a zoomuješ. Klepnutím vybereš tvar, vybraný tvar táhneš po podložce. Tlačítko „Více“ zapne výběr více tvarů. Pozici, rozměry, rotaci, barvu a díru měníš ve Vlastnostech.
 - **iPad:** Vlastnosti a Claude jsou trvale v panelu vpravo. **iPhone:** otevírají se v dolním panelu.
-- **Úložiště modelů je lokální v zařízení:** složka `cad3D` v dokumentech appky (vidíš ji v appce Soubory pod CAD3D). Menu (…) → Knihovna: modely STL s náhledy (klepnutí je vloží), projekty `.cad3D`, ukládání projektu i STL do zařízení a přidání souboru ze Souborů.
+- **Úložiště modelů je lokální v zařízení:** složka `cad3D` v dokumentech appky (vidíš ji v appce Soubory pod Vertex 3D). Menu (…) → Knihovna: modely STL s náhledy (klepnutí je vloží), projekty `.cad3D`, ukládání projektu i STL do zařízení a přidání souboru ze Souborů.
 - **Claude přes API a přihlášení:** na iPhonu neběží `claude` CLI, proto appka volá Anthropic API přímo. Napíšeš `/login` do chatu a otevře se menu způsobu přihlášení ve stylu Claude Code: (1) Claude account with subscription – není dostupné, Anthropic povoluje přihlášení předplatným jen v Claude Code, (2) Anthropic Console account – otevře stránku s API klíči a klíč vložíš do pole, (3) 3rd-party platform (Bedrock, Foundry, Vertex AI) – zatím nepodporováno. `/logout` klíč smaže. Klíč je jen v Keychainu zařízení a posílá se jen na `api.anthropic.com`. Claude má nástroj na úpravy modelu a nástroj na screenshot pro kontrolu výsledku. Model lze zvolit (Sonnet, Opus, Haiku 5.5).
-- **Přenos přes iCloud:** výchozí místo ukládání zůstává složka `cad3D` (na Macu `~/Documents/cad3D`). iCloud jen kopíruje soubory `.stl` a `.cad3D` mezi touto složkou a iCloud Drive → CAD3D (novější přepíše starší, mazání se nepřenáší), takže modely z iPhonu a iPadu se objeví na Macu. Na Macu synchronizuje tlačítko v knihovně STL, na iPhonu se synchronizuje při spuštění a ukládání (vypnutí v Nastavení). **Vyžaduje jednorázovou registraci kontejneru** `iCloud.cz.otto.cad3d` ve vývojářském účtu: v Xcode u targetu CAD3D → Signing & Capabilities → + iCloud → iCloud Documents, pak `cd ios && xcodegen generate --spec project-icloud.yml`. Bez toho appka běží, jen iCloud hlásí „není dostupný“. Zatím neověřeno.
+- **Přenos přes iCloud:** výchozí místo ukládání zůstává složka `cad3D` (na Macu `~/Documents/cad3D`). iCloud jen kopíruje soubory `.stl` a `.cad3D` mezi touto složkou a iCloud Drive → Vertex 3D (novější přepíše starší, mazání se nepřenáší), takže modely z iPhonu a iPadu se objeví na Macu. Na Macu synchronizuje tlačítko v knihovně STL, na iPhonu se synchronizuje při spuštění a ukládání (vypnutí v Nastavení). **Vyžaduje jednorázovou registraci kontejneru** `iCloud.cz.otto.cad3d` ve vývojářském účtu: v Xcode u targetu Vertex 3D → Signing & Capabilities → + iCloud → iCloud Documents, pak `cd ios && xcodegen generate --spec project-icloud.yml`. Bez toho appka běží, jen iCloud hlásí „není dostupný“. Zatím neověřeno.
 - **Sestavení:** `brew install xcodegen`, pak `cd ios && xcodegen generate` a otevři `CAD3D.xcodeproj` v Xcode (pro zařízení nastav Team pro podepisování).
 - **Zatím chybí/liší se:** nové texty mobilní appky nejsou přeložené do všech 18 jazyků (mimo češtinu a angličtinu se zobrazí anglicky), nesestavuje se v GitHub Actions a nemá přihlášení přes Google.
 
