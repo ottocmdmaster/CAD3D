@@ -1,7 +1,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-@main struct Vertex 3DMobileApp: App {
+@main struct CAD3DMobileApp: App {
     @AppStorage("lang") var lang = Lang.defaultCode
     var body: some Scene { WindowGroup { RootView().id(lang) } }
 }
