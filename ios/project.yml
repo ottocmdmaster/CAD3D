@@ -42,6 +42,7 @@ targets:
             NSUbiquitousContainerSupportedFolderLevels: Any
         CFBundleDisplayName: Vertex 3D
         UILaunchScreen: {}
+        ITSAppUsesNonExemptEncryption: false
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
