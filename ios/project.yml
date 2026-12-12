@@ -27,7 +27,7 @@ targets:
       - path: ../Sources/CAD3D/CloudSync.swift
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: tl.knyt.cad3d
+        PRODUCT_BUNDLE_IDENTIFIER: cz.otto.cad3d.mobile
         PRODUCT_NAME: CAD3D
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

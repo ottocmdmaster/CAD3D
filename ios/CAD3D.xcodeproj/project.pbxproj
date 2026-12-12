@@ -262,7 +262,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = tl.knyt.cad3d;
+				PRODUCT_BUNDLE_IDENTIFIER = cz.otto.cad3d.mobile;
 				PRODUCT_NAME = CAD3D;
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -284,7 +284,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = tl.knyt.cad3d;
+				PRODUCT_BUNDLE_IDENTIFIER = cz.otto.cad3d.mobile;
 				PRODUCT_NAME = CAD3D;
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
