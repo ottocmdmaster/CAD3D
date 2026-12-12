@@ -40,7 +40,7 @@ targets:
             NSUbiquitousContainerName: CAD3D
             NSUbiquitousContainerIsDocumentScopePublic: true
             NSUbiquitousContainerSupportedFolderLevels: Any
-        CFBundleDisplayName: CAD3D
+        CFBundleDisplayName: Vertex 3D
         UILaunchScreen: {}
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
