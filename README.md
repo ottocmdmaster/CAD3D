@@ -139,8 +139,17 @@ Větev [`ios-app-mobile`](https://github.com/ottocmdmaster/CAD3D/tree/ios-app-mo
 - **Úložiště modelů je lokální v zařízení:** složka `cad3D` v dokumentech appky (vidíš ji v appce Soubory pod Vertex 3D). Menu (…) → Knihovna: modely STL s náhledy (klepnutí je vloží), projekty `.cad3D`, ukládání projektu i STL do zařízení a přidání souboru ze Souborů.
 - **Claude přes API a přihlášení:** na iPhonu neběží `claude` CLI, proto appka volá Anthropic API přímo. Napíšeš `/login` do chatu a otevře se menu způsobu přihlášení ve stylu Claude Code: (1) Claude account with subscription – není dostupné, Anthropic povoluje přihlášení předplatným jen v Claude Code, (2) Anthropic Console account – otevře stránku s API klíči a klíč vložíš do pole, (3) 3rd-party platform (Bedrock, Foundry, Vertex AI) – zatím nepodporováno. `/logout` klíč smaže. Klíč je jen v Keychainu zařízení a posílá se jen na `api.anthropic.com`. Claude má nástroj na úpravy modelu a nástroj na screenshot pro kontrolu výsledku. Model lze zvolit (Sonnet, Opus, Haiku 5.5).
 - **Přenos přes iCloud:** výchozí místo ukládání zůstává složka `cad3D` (na Macu `~/Documents/cad3D`). iCloud jen kopíruje soubory `.stl` a `.cad3D` mezi touto složkou a iCloud Drive → Vertex 3D (novější přepíše starší, mazání se nepřenáší), takže modely z iPhonu a iPadu se objeví na Macu. Na Macu synchronizuje tlačítko v knihovně STL, na iPhonu se synchronizuje při spuštění a ukládání (vypnutí v Nastavení). **Vyžaduje jednorázovou registraci kontejneru** `iCloud.cz.otto.cad3d` ve vývojářském účtu: v Xcode u targetu Vertex 3D → Signing & Capabilities → + iCloud → iCloud Documents, pak `cd ios && xcodegen generate --spec project-icloud.yml`. Bez toho appka běží, jen iCloud hlásí „není dostupný“. Zatím neověřeno.
-- **Sestavení:** `brew install xcodegen`, pak `cd ios && xcodegen generate` a otevři `CAD3D.xcodeproj` v Xcode (pro zařízení nastav Team pro podepisování).
+- **Sestavení pro zařízení:** `brew install xcodegen`, pak `cd ios && xcodegen generate` a otevři `CAD3D.xcodeproj` v Xcode (pro zařízení nastav Team pro podepisování).
 - **Zatím chybí/liší se:** nové texty mobilní appky nejsou přeložené do všech 18 jazyků (mimo češtinu a angličtinu se zobrazí anglicky), nesestavuje se v GitHub Actions a nemá přihlášení přes Google.
+
+## Vertex 3D v TestFlightu (iOS a macOS)
+
+Appka se v App Store Connect jmenuje **Vertex 3D** (jeden záznam pro iOS i macOS, Bundle ID `cz.otto.cad3d.mobile`) a distribuuje se přes TestFlight. Zdroje jsou ve větvi [`ios-app-mobile`](https://github.com/ottocmdmaster/CAD3D/tree/ios-app-mobile): iOS cíl `CAD3D` a macOS cíl `CAD3D-mac` v `ios/project.yml`.
+
+- **iOS (iPhone, iPad):** nahrán do TestFlightu.
+- **macOS:** nahrán do TestFlightu. Tato verze běží v **App Sandboxu**, takže se liší od verze z `brew`/`install-files`: chat volá Anthropic API (stejně jako na iPhonu, `/login` v chatu, klíč v Keychainu) místo `claude` CLI, není v ní ovládací socket ani příkaz `c3d`, modely se ukládají do kontejneru appky nebo přes dialogy Otevřít/Uložit. Verze z `brew` a `install-files` zůstává s `claude` CLI.
+- **Nahrání nového buildu:** `brew install xcodegen`, `cd ios && xcodegen generate`, pak `xcodebuild archive` (iOS: schéma `CAD3D`, cíl `generic/platform=iOS`; macOS: schéma `CAD3D-mac`, `generic/platform=macOS`, `DEVELOPMENT_TEAM=Q95ZFA68VM`) a `xcodebuild -exportArchive` s `ExportOptions` `method=app-store-connect`, `destination=upload`. Před každým dalším nahráním zvyš `CURRENT_PROJECT_VERSION` v `ios/project.yml`.
+- **Stav:** buildy se nahrály a Apple je zpracovává; testování na zařízení přes TestFlight zatím neproběhlo.
 
 ## Struktura
 
