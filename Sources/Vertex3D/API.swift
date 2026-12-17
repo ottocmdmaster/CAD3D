@@ -37,7 +37,7 @@ enum CommandExecutor {
         case "ungroup": guard let id = j["id"] as? String, d.shape(id)?.children != nil else { return ["error": "id skupiny"] }
             d.ungroup(id); return ["ok": true, "ids": Array(d.selection)]
         case "ask": ChatModel.shared.send(j["text"] as? String ?? ""); return ["ok": true]   // test: pošle zprávu do panelu Claude
-        case "screenshot": let p = NSString(string: j["path"] as? String ?? "~/.cad3d/ws/shot.png").expandingTildeInPath
+        case "screenshot": let p = NSString(string: j["path"] as? String ?? "~/.vertex3d/ws/shot.png").expandingTildeInPath
             guard let png = ViewportController.shared.snapshotPNG(width: 1000, height: 700) else { return ["error": "snímek se nepodařil"] }
             try? FileManager.default.createDirectory(atPath: (p as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
             do { try png.write(to: URL(fileURLWithPath: p)); return ["ok": true, "path": p] } catch { return ["error": "\(error)"] }
@@ -49,16 +49,16 @@ enum CommandExecutor {
         case "import": let p = NSString(string: j["path"] as? String ?? "").expandingTildeInPath
             guard let data = FileManager.default.contents(atPath: p), let m = Geometry.importSTL(data, scale: (j["scale"] as? NSNumber)?.doubleValue ?? 1, at: vec(j["position"]) ?? Vec3()) else { return ["error": "nelze načíst STL"] }
             var s = Shape(name: j["name"] as? String ?? (p as NSString).lastPathComponent, kind: .box); s.mesh = m; if let c = j["color"] as? String { s.color = c }; d.add(s); return ["ok": true, "id": s.id]
-        case "save": let p = NSString(string: j["path"] as? String ?? "~/projekt.cad3D").expandingTildeInPath
+        case "save": let p = NSString(string: j["path"] as? String ?? "~/projekt.vertex3D").expandingTildeInPath
             do { try Project.save(to: URL(fileURLWithPath: p)); return ["ok": true, "path": p] } catch { return ["error": "\(error)"] }
         case "load": let p = NSString(string: j["path"] as? String ?? "").expandingTildeInPath
             return Project.load(from: URL(fileURLWithPath: p)) ? ["ok": true] : ["error": "nelze načíst"]
         default: return ["error": "neznámé op. Platné: add update delete clear undo redo select duplicate boolean group ungroup camera screenshot list export save load import"] } }
 }
 
-/// API běží na soukromém Unix socketu ~/.cad3d/cad3d.sock (oprávnění jen pro tvého uživatele) – žádný síťový port, nedostane se k němu prohlížeč ani jiný počítač.
+/// API běží na soukromém Unix socketu ~/.vertex3d/vertex3d.sock (oprávnění jen pro tvého uživatele) – žádný síťový port, nedostane se k němu prohlížeč ani jiný počítač.
 final class APIServer { static let shared = APIServer(); private var listener: NWListener?
-    static let dir = NSHomeDirectory() + "/.cad3d"; static let socketPath = dir + "/cad3d.sock"
+    static let dir = NSHomeDirectory() + "/.vertex3d"; static let socketPath = dir + "/vertex3d.sock"
     func start() {
         let fm = FileManager.default
         try? fm.createDirectory(atPath: Self.dir, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])

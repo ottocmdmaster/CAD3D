@@ -42,7 +42,7 @@ struct RenderItem { var shapeID: String; var color: String; var mesh: MeshData; 
     @Published var snap: Double = 1          // mřížka pro posun, mm
     private var bag = Set<AnyCancellable>()
     init() {
-        if let f = Project.read(URL(fileURLWithPath: NSHomeDirectory() + "/.cad3d/autosave.cad3D")) ?? Project.read(URL(fileURLWithPath: NSHomeDirectory() + "/.cad3d/autosave.json")) {
+        if let f = Project.read(URL(fileURLWithPath: NSHomeDirectory() + "/.vertex3d/autosave.vertex3D")) ?? Project.read(URL(fileURLWithPath: NSHomeDirectory() + "/.vertex3d/autosave.json")) {
             shapes = f.shapes; undoStack = f.undo; redoStack = f.redo; showHoles = f.showHoles; snap = f.snap }
         $shapes.dropFirst().sink { _ in Task { @MainActor in Project.autosave() } }.store(in: &bag) }
     static func translated(_ s: Shape, _ d: V3) -> Shape { var s = s

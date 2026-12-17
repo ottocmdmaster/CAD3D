@@ -4,23 +4,23 @@ import SwiftUI
     struct Msg: Identifiable, Codable { var id = UUID(); var role: String; var text: String }
     static let shared = ChatModel()
     @Published var msgs: [Msg] = ChatModel.initialMsgs() { didSet { Project.autosave() } }
-    static func initialMsgs() -> [Msg] { let m = Project.read(URL(fileURLWithPath: NSHomeDirectory() + "/.cad3d/autosave.cad3D"))?.chat ?? []
+    static func initialMsgs() -> [Msg] { let m = Project.read(URL(fileURLWithPath: NSHomeDirectory() + "/.vertex3d/autosave.vertex3D"))?.chat ?? []
         return m.isEmpty ? [Msg(role: "info", text: T("Napiš, co mám postavit. Např. „udělej stůl se čtyřmi nohami“.", "Tell me what to build, e.g. \"make a table with four legs\"."))] : m }
-    @Published var busy = false; var session: String? = Project.read(URL(fileURLWithPath: NSHomeDirectory() + "/.cad3d/autosave.cad3D"))?.claudeSession { didSet { Project.autosave() } }; var proc: Process?
-    let ws = NSHomeDirectory() + "/.cad3d/ws"
+    @Published var busy = false; var session: String? = Project.read(URL(fileURLWithPath: NSHomeDirectory() + "/.vertex3d/autosave.vertex3D"))?.claudeSession { didSet { Project.autosave() } }; var proc: Process?
+    let ws = NSHomeDirectory() + "/.vertex3d/ws"
 
-    static let bin = NSHomeDirectory() + "/.cad3d/bin/c3d"
+    static let bin = NSHomeDirectory() + "/.vertex3d/bin/c3d"
     func prepare() { try? FileManager.default.createDirectory(atPath: ws, withIntermediateDirectories: true)
         try? FileManager.default.createDirectory(atPath: (Self.bin as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
         let script = """
         #!/bin/sh
         # c3d – příkazový řádek pro appku Vertex 3D (soukromý Unix socket, žádná síť, žádný HTTP).  c3d '<json>'   c3d list   c3d shot [soubor.png] [preset]
-        S="$HOME/.cad3d/cad3d.sock"
+        S="$HOME/.vertex3d/vertex3d.sock"
         [ -S "$S" ] || { echo '{"error":"Vertex 3D neběží"}'; exit 1; }
         call() { printf '%s\n' "$1" | /usr/bin/nc -U -w 300 "$S"; }
         case "$1" in
           list) call '{"op":"list"}' ;;
-          shot) call '{"op":"camera","preset":"'"${3:-iso}"'"}' >/dev/null; call '{"op":"screenshot","path":"'"${2:-$HOME/.cad3d/ws/shot.png}"'"}' >/dev/null; echo "${2:-$HOME/.cad3d/ws/shot.png}" ;;
+          shot) call '{"op":"camera","preset":"'"${3:-iso}"'"}' >/dev/null; call '{"op":"screenshot","path":"'"${2:-$HOME/.vertex3d/ws/shot.png}"'"}' >/dev/null; echo "${2:-$HOME/.vertex3d/ws/shot.png}" ;;
           "") call "$(cat)" ;;
           *) call "$1" ;;
         esac
@@ -39,8 +39,8 @@ import SwiftUI
           group(ids, name, color – sjednotí tvary do jedné skupiny, členové si drží barvy, díry se odečtou), ungroup(id),
           boolean(type=union|subtract|intersect, ids=[…] – první minus ostatní, vznikne jeden nový tvar),
           camera(preset=iso|front|right|left|back|top – kamera se vždy sama vycentruje na celý model), list,
-          export(format=stl|obj, path), import(path=STL, scale, position) – knihovna STL uživatele je ve ~/Documents/cad3D (ls ji a importuj odtamtud),
-          save(path) / load(path) = celý projekt .cad3D (scéna, díry, skupiny, kroky zpět, historie chatu).
+          export(format=stl|obj, path), import(path=STL, scale, position) – knihovna STL uživatele je ve ~/Documents/Vertex3D (ls ji a importuj odtamtud),
+          save(path) / load(path) = celý projekt .vertex3D (scéna, díry, skupiny, kroky zpět, historie chatu).
         Dávka: {"ops":[{…},{…}]} – používej pro více kroků najednou. Rozměry volíš reálně (mm), mřížka má čárky po 50 mm.
         Po složitější stavbě vždy udělej `shot` a podívej se, zda to vypadá správně. Nepoužívej jiné nástroje než tento příkaz a Read, nikdy neptej na potvrzení.
         """

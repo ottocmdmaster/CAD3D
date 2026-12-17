@@ -1,14 +1,10 @@
-# Homebrew tap v soukromém repu: viz README (Instalace přes brew).
-# Stahuje Vertex3D-macOS.zip z větve install-files přes GitHub API; potřebuje HOMEBREW_GITHUB_API_TOKEN (např. $(gh auth token)).
-cask "cad3d" do
+# Homebrew tap ve veřejném repu: viz README (Instalace přes brew).
+# Stahuje Vertex3D-macOS.zip z větve install-files; žádný token ani přihlášení není potřeba.
+cask "vertex3d" do
   version "1.0"
   sha256 :no_check   # zip se při každém sestavení v CI vytváří znovu
 
-  url "https://api.github.com/repos/ottocmdmaster/CAD3D/contents/Vertex3D-macOS.zip?ref=install-files",
-      header: [
-        "Accept: application/vnd.github.raw",
-        "Authorization: token #{ENV.fetch("HOMEBREW_GITHUB_API_TOKEN")}",
-      ]
+  url "https://github.com/ottocmdmaster/CAD3D/raw/install-files/Vertex3D-macOS.zip"
   name "Vertex 3D"
   desc "3D modeller with Claude in a side panel"
   homepage "https://github.com/ottocmdmaster/CAD3D"
@@ -22,5 +18,5 @@ cask "cad3d" do
     system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "#{appdir}/Vertex3D.app"]
   end
 
-  zap trash: ["~/.cad3d"]
+  zap trash: ["~/.vertex3d"]
 end

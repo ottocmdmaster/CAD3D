@@ -1,7 +1,7 @@
 // swift-tools-version:5.10
 import PackageDescription
 let package = Package(
-    name: "CAD3D",
+    name: "Vertex3D",
     platforms: [.macOS(.v13)],
-    targets: [.executableTarget(name: "CAD3D", path: "Sources/CAD3D")]
+    targets: [.executableTarget(name: "Vertex3D", path: "Sources/Vertex3D")]
 )

@@ -1,9 +1,9 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-@main struct CAD3DApp: App {
+@main struct Vertex3DApp: App {
     @AppStorage("lang") var lang = Lang.defaultCode
-    init() { APIServer.shared.start(); NSApplication.shared.setActivationPolicy(.regular); NSApplication.shared.applicationIconImage = AppLogo.image; NSApplication.shared.activate(ignoringOtherApps: true) }
+    init() { Project.migrateLegacy(); APIServer.shared.start(); NSApplication.shared.setActivationPolicy(.regular); NSApplication.shared.applicationIconImage = AppLogo.image; NSApplication.shared.activate(ignoringOtherApps: true) }
     var body: some Scene { WindowGroup("Vertex 3D") { ContentView() }.defaultSize(width: 1500, height: 900)
         .commands { CommandMenu(T("Jazyk", "Language")) { ForEach(Strings.names, id: \.code) { l in Button { lang = l.code } label: { if lang == l.code { Label(l.native, systemImage: "checkmark") } else { Text(l.native) } } } }
             CommandGroup(replacing: .saveItem) { Button(T("Otevřít projekt…", "Open project…")) { Project.openDialog() }.keyboardShortcut("o"); Button(T("Uložit projekt…", "Save project…")) { Project.saveDialog() }.keyboardShortcut("s") }
@@ -43,8 +43,8 @@ struct Palette: View { @ObservedObject var doc: Document; @AppStorage("lang") va
         Button { doc.duplicate() } label: { Label(T("Duplikovat", "Duplicate"), systemImage: "plus.square.on.square") }.buttonStyle(.bordered)
         Button(role: .destructive) { doc.remove(doc.selection) } label: { Label(T("Smazat", "Delete"), systemImage: "trash") }.buttonStyle(.bordered).keyboardShortcut(.delete, modifiers: [])
         Divider()
-        Button { Project.saveDialog() } label: { Label(T("Uložit .cad3D", "Save .cad3D"), systemImage: "externaldrive") }.buttonStyle(.bordered)
-        Button { Project.openDialog() } label: { Label(T("Otevřít .cad3D", "Open .cad3D"), systemImage: "folder.badge.gearshape") }.buttonStyle(.bordered)
+        Button { Project.saveDialog() } label: { Label(T("Uložit .vertex3D", "Save .vertex3D"), systemImage: "externaldrive") }.buttonStyle(.bordered)
+        Button { Project.openDialog() } label: { Label(T("Otevřít .vertex3D", "Open .vertex3D"), systemImage: "folder.badge.gearshape") }.buttonStyle(.bordered)
         Button { export() } label: { Label("Export STL", systemImage: "square.and.arrow.up") }.buttonStyle(.bordered)
         Button { doc.clear() } label: { Label(T("Nový", "New"), systemImage: "doc") }.buttonStyle(.bordered)
     }.padding(10) } }

@@ -29,14 +29,14 @@ The `ios-app` branch holds the Apple (macOS) app; the name is historical. Linux 
 - **Mouse:** drag to orbit the camera, right button / wheel to pan and zoom, click to select, drag a selected shape to move it across the ground (hold Option/Alt to move it up and down).
 - **Inspector:** position, size, rotation, colour, hole.
 - **Undo/redo**, duplicate, delete.
-- **STL library:** the `STL` button in the top-left corner lists the files in `~/Documents/cad3D` with previews; a click inserts the model into the scene.
+- **STL library:** the `STL` button in the top-left corner lists the files in `~/Documents/Vertex3D` with previews; a click inserts the model into the scene.
 - **Export:** STL (binary) and OBJ.
-- **`.cad3D` project format:** JSON with the whole scene (including holes and groups), the undo/redo history, the conversation with Claude and the settings. The scene is saved automatically (`~/.cad3d/autosave.cad3D`) and restored, chat included, on the next start. The format is identical on all platforms.
+- **`.vertex3D` project format:** JSON with the whole scene (including holes and groups), the undo/redo history, the conversation with Claude and the settings. The scene is saved automatically (`~/.vertex3d/autosave.vertex3D`) and restored, chat included, on the next start. The format is identical on all platforms.
 - **18 languages:** Čeština, English, Deutsch, Français, Español, Italiano, Polski, Slovenčina, Português, Nederlands, Русский, Українська, 日本語, 中文, 한국어, Türkçe, Svenska, Magyar. Choose one in the *Language* menu; the app asks on first launch. Claude replies in the selected language.
 
 ## Claude in the panel
 
-The panel runs `claude -p … --output-format stream-json` in the working folder `~/.cad3d/ws`, where the app writes a `CLAUDE.md` describing the API before every message. Claude may only use the `c3d` command and the `Read` tool (to look at screenshots). The conversation is stored and resumed (`--resume`).
+The panel runs `claude -p … --output-format stream-json` in the working folder `~/.vertex3d/ws`, where the app writes a `CLAUDE.md` describing the API before every message. Claude may only use the `c3d` command and the `Read` tool (to look at screenshots). The conversation is stored and resumed (`--resume`).
 
 Requirement: [Claude Code](https://claude.ai/code) installed and signed in (`claude` on your `PATH`).
 
@@ -44,15 +44,15 @@ Requirement: [Claude Code](https://claude.ai/code) installed and signed in (`cla
 
 The app **uses no network port and no localhost**. It is controlled through a private channel that only your user can see:
 
-- macOS and Linux: Unix socket `~/.cad3d/cad3d.sock` (mode `0600`, folder `0700`),
+- macOS and Linux: Unix socket `~/.vertex3d/vertex3d.sock` (mode `0600`, folder `0700`),
 - Windows: named pipe `\\.\pipe\cad3d-<user>` (accessible only to your user).
 
 The protocol is simple: send **one JSON per line** and get **one JSON reply per line**. A web browser or another computer cannot reach it. From a terminal:
 
 ```sh
-~/.cad3d/bin/c3d '{"op":"add","kind":"box","size":[40,40,10],"color":"#8B5A2B"}'
-~/.cad3d/bin/c3d list
-~/.cad3d/bin/c3d shot /tmp/model.png iso     # screenshot (the camera frames the model automatically)
+~/.vertex3d/bin/c3d '{"op":"add","kind":"box","size":[40,40,10],"color":"#8B5A2B"}'
+~/.vertex3d/bin/c3d list
+~/.vertex3d/bin/c3d shot /tmp/model.png iso     # screenshot (the camera frames the model automatically)
 ```
 
 (In the Linux/Windows version the same thing is `cad3d --cli …`.) Coordinates are in mm, the Z axis points up, and `position` is the centre of the shape's base, at its bottom.
@@ -67,38 +67,36 @@ The protocol is simple: send **one JSON per line** and get **one JSON reply per 
 | `camera` | `preset` (iso, front, right, left, back, top) |
 | `screenshot` | `path` (saves a PNG of the current view) |
 | `import`, `export` | `path`, `scale`, `position` / `format` (stl, obj), `path` |
-| `save`, `load` | `path` (`.cad3D`) |
+| `save`, `load` | `path` (`.vertex3D`) |
 | `clear`, `undo`, `redo`, `list` | |
 
 Several commands at once: `{"ops":[{…},{…}]}`.
 
 ## Install with apt and brew
 
-The repository is private, so packages are downloaded with your login through the [GitHub CLI](https://cli.github.com/) (`gh auth login`, once). GitHub Actions rebuilds the packages into the `install-files` branch on every build.
+The repository is public, so downloading needs no login or token. GitHub Actions rebuilds the packages into the `install-files` branch on every build.
 
 ### apt (Debian / Ubuntu)
 
 ```sh
-gh api -H "Accept: application/vnd.github.raw" \
-  "repos/ottocmdmaster/CAD3D/contents/cad3d_1.0_all.deb?ref=install-files" > cad3d.deb
+curl -LO https://github.com/ottocmdmaster/CAD3D/raw/install-files/cad3d_1.0_all.deb
 sudo apt install ./cad3d.deb      # apt pulls in the dependencies itself (python3-venv, …)
 cad3d                             # run it (or from the applications menu)
 ```
 
 On install the package creates a virtual environment in `/opt/cad3d` and downloads PySide6, manifold3d and numpy, so it needs internet access. To update, download the new `.deb` and run `sudo apt install ./cad3d.deb` again. To remove: `sudo apt remove cad3d`.
 
-There is no real apt repository yet (`apt install cad3d` without downloading a file): for a private repo apt would need credentials. If the repo were public, a plain `curl -LO https://github.com/ottocmdmaster/CAD3D/raw/install-files/cad3d_1.0_all.deb` would do.
+There is no real apt repository yet (`apt install cad3d` without downloading a file), only this direct link to the `.deb`.
 
 ### brew (macOS)
 
 ```sh
-export HOMEBREW_GITHUB_API_TOKEN=$(gh auth token)   # token for downloading from the private repo
-brew tap ottocmdmaster/cad3d git@github.com:ottocmdmaster/CAD3D.git
-brew trust ottocmdmaster/cad3d                       # Homebrew 7 asks you to trust third-party taps
-brew install --cask ottocmdmaster/cad3d/cad3d        # installs Vertex3D.app into Applications
+brew tap ottocmdmaster/vertex3d https://github.com/ottocmdmaster/CAD3D.git
+brew trust ottocmdmaster/vertex3d                       # Homebrew 7 asks you to trust third-party taps
+brew install --cask ottocmdmaster/vertex3d/vertex3d     # installs Vertex3D.app into Applications
 ```
 
-You need an SSH key with access to the repo (the tap is cloned over `git@github.com`; the clone is ~110 MB because the repo also holds the installers branch). The token is only needed at install time. To update: `brew reinstall --cask cad3d` (with the token set). To remove: `brew uninstall --cask cad3d` (add `--zap` to also delete `~/.cad3d`). I tested this procedure (tap, trust, install, uninstall).
+You need neither an SSH key nor a token (the tap is cloned over HTTPS; the clone is ~110 MB because the repo also holds the installers branch). To update: `brew reinstall --cask vertex3d`. To remove: `brew uninstall --cask vertex3d` (add `--zap` to also delete `~/.vertex3d`).
 
 ## Install and run
 
@@ -107,10 +105,10 @@ Ready-made packages are built by GitHub Actions and published in the [`install-f
 ### macOS (from source)
 
 ```sh
-swift build -c release        # binary in .build/release/CAD3D
+swift build -c release        # binary in .build/release/Vertex3D
 ```
 
-For a `.app`, put the binary into `CAD3D.app/Contents/MacOS/` with an `Info.plist` and sign it ad hoc: `codesign --force --sign - Vertex3D.app`.
+For a `.app`, put the binary into `Vertex3D.app/Contents/MacOS/` with an `Info.plist` and sign it ad hoc: `codesign --force --sign - Vertex3D.app`.
 
 ### Linux (`linux-app`, folder `desktop/`)
 
@@ -133,11 +131,11 @@ build-windows.bat             & rem standalone dist\Vertex3D\Vertex3D.exe (PyIns
 
 ## Mobile app (iPhone and iPad)
 
-Branch [`ios-app-mobile`](https://github.com/ottocmdmaster/CAD3D/tree/ios-app-mobile). A native app (SwiftUI + SceneKit) that shares the model, geometry (booleans, holes, groups) and the `.cad3D` format with the macOS version.
+Branch [`ios-app-mobile`](https://github.com/ottocmdmaster/CAD3D/tree/ios-app-mobile). A native app (SwiftUI + SceneKit) that shares the model, geometry (booleans, holes, groups) and the `.vertex3D` format with the macOS version.
 
 - **Touch controls:** one finger orbits the camera, two fingers pan and zoom. Tap to select a shape and drag the selected shape across the ground. "Multi" turns on multi-selection. Position, size, rotation, colour and hole are edited in Properties.
 - **iPad:** Properties and Claude sit permanently in a right-hand panel. **iPhone:** they open in a bottom sheet.
-- **Model storage is local on the device:** the `cad3D` folder in the app's documents (visible in the Files app under Vertex 3D). Menu (…) → Library: STL models with thumbnails (tap to insert), `.cad3D` projects, saving a project or STL to the device, and adding a file from Files.
+- **Model storage is local on the device:** the `cad3D` folder in the app's documents (visible in the Files app under Vertex 3D). Menu (…) → Library: STL models with thumbnails (tap to insert), `.vertex3D` projects, saving a project or STL to the device, and adding a file from Files.
 - **Claude via the API and login:** the `claude` CLI does not run on iOS, so the app calls the Anthropic API directly. Type `/login` in the chat to open a login-method menu in the style of Claude Code: (1) Claude account with subscription – not available, Anthropic only allows subscription login in Claude Code, (2) Anthropic Console account – opens the API keys page and you paste the key, (3) 3rd-party platform (Bedrock, Foundry, Vertex AI) – not supported yet. `/logout` deletes the key. The key stays only in the device Keychain and is sent only to `api.anthropic.com`. Claude has a tool to edit the model and a screenshot tool to check the result. The model is selectable (Sonnet, Opus, Haiku 5.5).
 - **Transfer via iCloud:** the default storage stays the `cad3D` folder (`~/Documents/cad3D` on the Mac). iCloud only copies `.stl` and `.cad3D` files between that folder and iCloud Drive → Vertex 3D (newer wins, deletions are not propagated), so models from iPhone and iPad appear on the Mac. On the Mac a button in the STL library syncs; on iPhone it syncs on launch and on save (can be turned off in Settings). **Needs a one-time registration of the container** `iCloud.cz.otto.cad3d` in the developer account: in Xcode, target Vertex 3D → Signing & Capabilities → + iCloud → iCloud Documents, then `cd ios && xcodegen generate --spec project-icloud.yml`. Without it the app runs and iCloud just reports "unavailable". Not verified yet.
 - **Build for a device:** `brew install xcodegen`, then `cd ios && xcodegen generate` and open `CAD3D.xcodeproj` in Xcode (set a Team for signing on a device).
@@ -145,17 +143,23 @@ Branch [`ios-app-mobile`](https://github.com/ottocmdmaster/CAD3D/tree/ios-app-mo
 
 ## Vertex 3D on TestFlight (iOS and macOS)
 
-In App Store Connect the app is called **Vertex 3D** (one record for iOS and macOS, Bundle ID `cz.otto.cad3d.mobile`) and is distributed via TestFlight. The sources are in branch [`ios-app-mobile`](https://github.com/ottocmdmaster/CAD3D/tree/ios-app-mobile): iOS target `CAD3D` and macOS target `CAD3D-mac` in `ios/project.yml`.
+In App Store Connect the app is called **Vertex 3D** (one record for iOS and macOS, Bundle ID `cz.otto.cad3d.mobile`) and is distributed via TestFlight. The sources are in branch [`ios-app-mobile`](https://github.com/ottocmdmaster/CAD3D/tree/ios-app-mobile): iOS target `Vertex3D` and macOS target `Vertex3D-mac` in `ios/project.yml`.
 
 - **iOS (iPhone, iPad):** uploaded to TestFlight.
 - **macOS:** uploaded to TestFlight. This version runs in the **App Sandbox**, so it differs from the `brew`/`install-files` version: the chat calls the Anthropic API (same as on iPhone, `/login` in the chat, key in the Keychain) instead of the `claude` CLI, there is no control socket or `c3d` command, and models are stored in the app container or through Open/Save dialogs. The `brew` and `install-files` version stays with the `claude` CLI.
 - **Uploading a new build:** `brew install xcodegen`, `cd ios && xcodegen generate`, then `xcodebuild archive` (iOS: scheme `CAD3D`, destination `generic/platform=iOS`; macOS: scheme `CAD3D-mac`, `generic/platform=macOS`, `DEVELOPMENT_TEAM=Q95ZFA68VM`) and `xcodebuild -exportArchive` with `ExportOptions` `method=app-store-connect`, `destination=upload`. Raise `CURRENT_PROJECT_VERSION` in `ios/project.yml` before each further upload.
 - **Status:** the builds were uploaded and Apple is processing them; testing on devices through TestFlight has not happened yet.
 
+## Rename CAD3D → Vertex 3D
+
+Besides its display name, the macOS app (branch `main`) was renamed technically: Swift target/binary `Vertex3D`, folder `Sources/Vertex3D`, working folder `~/.vertex3d`, socket `~/.vertex3d/vertex3d.sock`, library `~/Documents/Vertex3D`, project extension `.vertex3D`. On first launch the old data (`~/.cad3d`, `~/Documents/cad3D`, autosave) is moved automatically and `.cad3D` files can still be opened.
+
+Unchanged: the GitHub repo `ottocmdmaster/CAD3D`, the Bundle ID `cz.otto.cad3d.*` (App Store Connect, iCloud) and the branches `linux-app`, `windows-app`, `ios-app-mobile` and `install-files`, which still use the old names (`cad3d`, `CAD3D`).
+
 ## Layout
 
 ```
-Sources/CAD3D/      macOS app (Swift): Model, Geometry (BSP CSG), Viewport, API, ChatPanel, Library, Project, Lang/Strings
+Sources/Vertex3D/   macOS app (Swift): Model, Geometry (BSP CSG), Viewport, API, ChatPanel, Library, Project, Lang/Strings
 desktop/cad3d/      Linux/Windows app (Python): core (model + geometry), viewport, app (Qt UI), chat, api (socket/pipe), commands, i18n
 desktop/tests/      smoke test (runs the app offscreen and drives it through the private socket)
 assets/             logo and icons (svg, png, icns, ico)

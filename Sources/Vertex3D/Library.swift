@@ -1,11 +1,11 @@
 import SwiftUI
 import SceneKit
 
-/// Seznam STL ze složky ~/Documents/cad3D s náhledy; klik = vložení do scény.
+/// Seznam STL ze složky ~/Documents/Vertex3D s náhledy; klik = vložení do scény.
 @MainActor final class STLLibrary: ObservableObject {
     struct Item: Identifiable { let id: String; let url: URL; var thumb: NSImage? }
     @Published var items: [Item] = []
-    static let dir = NSHomeDirectory() + "/Documents/cad3D"
+    static let dir = NSHomeDirectory() + "/Documents/Vertex3D"
     private var cache: [String: NSImage] = [:]
     private lazy var renderer = SCNRenderer(device: MTLCreateSystemDefaultDevice(), options: nil)
 
@@ -46,8 +46,8 @@ struct STLLibraryButton: View {
         Button { lib.reload(); open.toggle() } label: { Label("STL", systemImage: "folder") }.buttonStyle(.bordered)
             .popover(isPresented: $open, arrowEdge: .bottom) {
                 VStack(alignment: .leading, spacing: 8) {
-                    HStack { Text(T("Knihovna STL", "STL library")).font(.headline); Spacer(); Button { NSWorkspace.shared.open(URL(fileURLWithPath: STLLibrary.dir)) } label: { Image(systemName: "arrow.up.forward.app") }.help(T("Otevřít složku ~/Documents/cad3D", "Open folder ~/Documents/cad3D")) }
-                    if lib.items.isEmpty { Text(T("Složka ~/Documents/cad3D neobsahuje žádné .stl", "Folder ~/Documents/cad3D contains no .stl files")).foregroundStyle(.secondary).font(.caption) }
+                    HStack { Text(T("Knihovna STL", "STL library")).font(.headline); Spacer(); Button { NSWorkspace.shared.open(URL(fileURLWithPath: STLLibrary.dir)) } label: { Image(systemName: "arrow.up.forward.app") }.help(T("Otevřít složku ~/Documents/Vertex3D", "Open folder ~/Documents/Vertex3D")) }
+                    if lib.items.isEmpty { Text(T("Složka ~/Documents/Vertex3D neobsahuje žádné .stl", "Folder ~/Documents/Vertex3D contains no .stl files")).foregroundStyle(.secondary).font(.caption) }
                     ScrollView { LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 8)], spacing: 8) {
                         ForEach(lib.items) { it in
                             Button { lib.insert(it); open = false } label: { VStack(spacing: 2) {
